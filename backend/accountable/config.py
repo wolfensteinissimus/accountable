@@ -18,10 +18,24 @@ def db_path() -> Path:
 
 
 def now() -> dt.datetime:
-    """Local time without seconds' fractions, or the frozen time in tests."""
+    """Local time without seconds' fractions, or the frozen time in tests.
+
+    A time frozen in process wins; otherwise ACCOUNTABLE_TODAY (YYYY-MM-DD) fixes the day
+    at noon, so the end-to-end servers see the same data on any day.
+    """
     if _frozen is not None:
         return _frozen
+    fixed = os.environ.get("ACCOUNTABLE_TODAY")
+    if fixed:
+        return dt.datetime.combine(_parse_day(fixed), dt.time(12, 0))
     return dt.datetime.now().replace(microsecond=0)
+
+
+def _parse_day(value: str) -> dt.date:
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(f"ACCOUNTABLE_TODAY must be a date as YYYY-MM-DD, not {value!r}") from None
 
 
 def today() -> dt.date:

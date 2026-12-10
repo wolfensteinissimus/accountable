@@ -6,11 +6,13 @@ import { CloseDate, LatePill } from './LateMarker'
 describe('badges', () => {
   it('colours a stage', () => {
     render(<StageBadge stage="negotiation" />)
-    expect(screen.getByText('Negotiation')).toHaveStyle({ background: '#118AB2', color: '#FFFFFF' })
+    const badge = screen.getByText('Negotiation')
+    expect(badge.style.background).toBe('var(--stage-negotiation)')
+    expect(badge.style.color).toBe('var(--on-fill-strong)')
   })
   it('colours a status', () => {
     render(<StatusBadge status="customer" />)
-    expect(screen.getByText('Customer')).toHaveStyle({ background: '#06D6A0' })
+    expect(screen.getByText('Customer').style.background).toBe('var(--primary)')
   })
 })
 

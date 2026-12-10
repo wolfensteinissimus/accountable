@@ -1,27 +1,142 @@
-/* Brand tokens (docs/spec.md §5.1). Text tokens are darkened so small text reaches 4.5:1 on white. */
+/*
+ * Brand tokens (docs/spec.md §5.1): the only place in the app that holds colors.
+ * Light mode under :root; dark mode overrides the same tokens under :root[data-theme='dark'].
+ * Text tokens are darkened so small text reaches 4.5:1 on white.
+ */
 :root {
   color-scheme: light;
+
+  /* Surfaces and text */
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --panel-translucent: rgba(255, 255, 255, 0.6);
   --rail: #073b4c;
   --rail-ink: #cdd8db;
+  --rail-ink-hover: #ffffff;
+  --rail-hover: rgba(205, 216, 219, 0.1);
+  --primary-tint: rgba(6, 214, 160, 0.18);
   --ink: #073b4c;
   --ink-muted: rgba(7, 59, 76, 0.65);
   --ink-faint: rgba(7, 59, 76, 0.1);
+  --ink-whisper: rgba(7, 59, 76, 0.05);
+  --row-hover: rgba(7, 59, 76, 0.03);
+  --line: rgba(7, 59, 76, 0.2);
+  --overlay: rgba(7, 59, 76, 0.4);
+
+  /* Brand fills, the same in both modes, and the text that sits on them */
   --primary: #06d6a0;
   --secondary: #ffc145;
   --tertiary: #f78c6b;
   --info: #118ab2;
   --alert: #ef476f;
-  --sea-mist: #cdd8db;
-  --lost: #a8bac0;
+  --on-fill: #073b4c;
+  --on-fill-strong: #ffffff;
+  --btn-dark: #073b4c;
+
+  /* Brand colors used as small text */
   --primary-text: #047a5b;
   --secondary-text: #8a5a00;
   --info-text: #0b6f90;
   --alert-text: #c2264d;
+
+  /* Stages (badges, column headers, chart series, the funnel) */
+  --lost: #a8bac0;
+  --lost-text: #073b4c;
+  --stage-new: #cdd8db;
+  --stage-qualified: var(--secondary);
+  --stage-proposal: var(--tertiary);
+  --stage-negotiation: var(--info);
+  --stage-won: var(--primary);
+  --stage-lost: var(--lost);
+
+  /* Tints */
+  --alert-tint: rgba(239, 71, 111, 0.1);
+  --secondary-tint: rgba(255, 193, 69, 0.18);
+
+  /* The board */
+  --column-bg: rgba(255, 255, 255, 0.55);
+  --column-closed: rgba(7, 59, 76, 0.04);
+  --column-over: rgba(6, 214, 160, 0.12);
+  --drop-outline: rgba(6, 214, 160, 0.8);
+
+  /* Shadows */
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --shadow-card: 0 1px 3px rgba(7, 59, 76, 0.1);
+  --shadow-card-hover: 0 2px 8px rgba(7, 59, 76, 0.14);
+  --shadow-strip-hover: 0 4px 14px rgba(7, 59, 76, 0.12);
+  --shadow-lift: 0 12px 28px rgba(7, 59, 76, 0.25);
+  --shadow-pop: 0 10px 30px rgba(7, 59, 76, 0.2);
+  --shadow-tip: 0 8px 24px rgba(7, 59, 76, 0.18);
+  --shadow-dialog: 0 20px 60px rgba(7, 59, 76, 0.25);
+
+  /* Charts */
+  --chart-grid: rgba(7, 59, 76, 0.08);
+  --chart-cursor: rgba(7, 59, 76, 0.3);
+  --chart-cursor-fill: rgba(7, 59, 76, 0.05);
+  --chart-baseline: rgba(7, 59, 76, 0.3);
+  --chart-dot-ring: #ffffff;
+
+  /* Toasts: Sonner's own light colors, so light toasts look as they always have */
+  --toast-bg: #ffffff;
+  --toast-text: hsl(0, 0%, 9%);
+  --toast-border: hsl(0, 0%, 93%);
+
   --radius: 16px;
   --radius-sm: 8px;
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/*
+ * Dark mode (spec §5.1): page #04232E, black panels, Sea Mist ink. Brand fills, the text on
+ * them, the rail and the board's drop colors are the same as in light mode, so they aren't
+ * repeated here. Panels have no shadow; pop-ups (menus, tooltips, dialogs, toasts) get a faint
+ * Sea Mist ring instead, so a black pop-up still shows its edge over a black panel.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #04232e;
+  --panel: #000000;
+  --panel-translucent: rgba(0, 0, 0, 0.6);
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.65);
+  --ink-faint: rgba(205, 216, 219, 0.12);
+  --ink-whisper: rgba(205, 216, 219, 0.06);
+  --row-hover: rgba(205, 216, 219, 0.04);
+  --line: rgba(205, 216, 219, 0.24);
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --primary-text: #5ce8c1;
+  --secondary-text: #ffd27a;
+  --info-text: #5cc3e6;
+  --alert-text: #ff7a98;
+
+  --lost: #3d5660;
+  --lost-text: #cdd8db;
+
+  --alert-tint: rgba(239, 71, 111, 0.16);
+  --secondary-tint: rgba(255, 193, 69, 0.16);
+
+  --column-bg: rgba(0, 0, 0, 0.35);
+  --column-closed: rgba(205, 216, 219, 0.04);
+
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px rgba(205, 216, 219, 0.24);
+  --shadow-strip-hover: 0 0 0 1px rgba(205, 216, 219, 0.24);
+  --shadow-lift: 0 0 0 1px rgba(205, 216, 219, 0.24), 0 12px 28px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 0 0 1px rgba(205, 216, 219, 0.16), 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-tip: 0 0 0 1px rgba(205, 216, 219, 0.16), 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 0 0 1px rgba(205, 216, 219, 0.16), 0 20px 60px rgba(0, 0, 0, 0.6);
+
+  --chart-grid: rgba(205, 216, 219, 0.1);
+  --chart-cursor: rgba(205, 216, 219, 0.3);
+  --chart-cursor-fill: rgba(205, 216, 219, 0.06);
+  --chart-baseline: rgba(205, 216, 219, 0.3);
+  --chart-dot-ring: #000000;
+
+  --toast-bg: var(--panel);
+  --toast-text: var(--ink);
+  --toast-border: var(--ink-faint);
 }

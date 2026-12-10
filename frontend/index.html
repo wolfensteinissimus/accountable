@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Accountable</title>
+    <script>
+      // Dark mode before the first paint (R8). Mirrors src/theme/mode.ts: same key, and only
+      // a stored 'dark' means dark; anything else, or storage that can't be read, is light.
+      try {
+        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

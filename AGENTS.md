@@ -12,7 +12,7 @@ Each change to the product has its own folder, `docs/changes/<branch name>/`, na
 
 Read only the current change's folder: the one named after the branch you're on. The other folders are the history of past changes. They don't describe the product as it is now, so don't read them for that; `docs/spec.md` does. The first change, the MVP, is in `docs/changes/mvp/`.
 
-A change updates `docs/spec.md` so it describes the product as it will be once the change is merged.
+A change updates `docs/spec.md` so it describes the product as it will be once the change is merged. When the change alters a color, name, file or behaviour, search `docs/spec.md` and the change's `plan.md` for the old wording and update every place that still describes it: a stale line elsewhere in the spec is the finding reviews keep catching.
 
 ## Where to find things
 
@@ -32,6 +32,7 @@ Run `npm run check` before you call a piece of work done, and fix whatever it fi
 - a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901)
 - tsc for the frontend and the end-to-end tests; ty for the backend
 - gitleaks, for secrets in every commit and in the files git sees (the git-ignored `.env` is left out)
+- every Playwright screenshot baseline exists for both Mac (`-darwin.png`) and Linux (`-linux.png`), so a baseline that only passes locally can't reach CI
 - `npm test`, with unit test coverage of at least 80% on the backend and the frontend
 
 `npm run check:quick` runs the same checks without the end-to-end tests, for a faster loop while working. `npm run format` fixes the formatting.
@@ -42,6 +43,8 @@ Hooks run some of these for you:
 - **Claude Code, at the end of each turn**: runs `npm run check:quick` and sends any failure back to fix. It blocks once, then lets the turn end.
 - **Claude Code, before any edit**: refuses changes to `.env`, which holds the user's own keys. Ask the user to change it.
 - **GitHub Actions, on every push to any branch** (`.github/workflows/ci.yml`): scans every commit with gitleaks first, then runs `npm run check`. If it fails, the Playwright report is uploaded with the run.
+
+A local pass isn't the last word: GitHub's Linux runner is slower than a Mac and keeps its own screenshot baselines, and twice now something passed locally and failed there. Work that is pushed is done when its CI run passes.
 
 Don't weaken a check to make it pass: no disabling a rule, lowering a limit or excluding code. Fix the code. If a rule doesn't suit this project, ask first.
 

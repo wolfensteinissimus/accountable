@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { apiGet, row, search, uniq } from './helpers'
+import { E2E_TODAY } from './today'
 
 interface Deal {
   id: number
@@ -35,8 +36,15 @@ async function drag(page: Page, source: Locator, target: Locator, where: 'top' |
   await page.mouse.up()
 }
 
-/** The board scrolls sideways (R70); bring the closed columns into view. */
-const scrollBoardToEnd = (page: Page) => page.locator('.board').evaluate((el) => (el.scrollLeft = el.scrollWidth))
+/**
+ * The board scrolls sideways (R70); bring the closed columns into view. Wait for the cards
+ * first: scrolled while the board is still loading, it stops short, and a drag ends near the
+ * window's edge, where the board scrolls under the pointer.
+ */
+async function scrollBoardToEnd(page: Page) {
+  await expect(page.locator('.deal-card').first()).toBeVisible()
+  await page.locator('.board').evaluate((el) => (el.scrollLeft = el.scrollWidth))
+}
 
 const deal = (page: Page, id: number) => apiGet<Deal>(page, `/deals/${id}`)
 
@@ -133,9 +141,7 @@ test('winning by dragging closes the deal today (R31)', async ({ page }) => {
   await scrollBoardToEnd(page)
   await drag(page, card(page, d.name), column(page, 'Won').locator('.deal-card').first())
   await expect(column(page, 'Won')).toContainText(d.name)
-  const today = new Date()
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  await expect.poll(async () => (await deal(page, d.id)).close_date).toBe(iso)
+  await expect.poll(async () => (await deal(page, d.id)).close_date).toBe(E2E_TODAY)
   expect((await deal(page, d.id)).probability).toBe(100)
 })
 

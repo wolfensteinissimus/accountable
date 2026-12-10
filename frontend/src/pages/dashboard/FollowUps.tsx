@@ -55,9 +55,7 @@ export function FollowUps({ overdue, upcoming, today }: { overdue: Activity[]; u
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <h2 id="followups-title">Follow-ups</h2>
           {openOverdue > 0 && <span className="badge late">{openOverdue} overdue</span>}
-          <span className="badge" style={{ background: 'var(--bg)' }}>
-            {openUpcoming} this week
-          </span>
+          <span className="badge quiet">{openUpcoming} this week</span>
         </div>
       </div>
       {groups.every(([, items]) => items.length === 0) ? (

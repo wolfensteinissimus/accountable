@@ -14,7 +14,12 @@ const steps = [
   ['gitleaks (secrets)', 'node scripts/check-secrets.mjs'],
   ['Backend unit tests, coverage ≥ 80%', 'npm run test:backend'],
   ['Frontend unit tests, coverage ≥ 80%', 'npm run test:frontend'],
-  ...(quick ? [] : [['End-to-end tests', 'npm run test:e2e']]),
+  ...(quick
+    ? []
+    : [
+        ['Screenshot baselines for Mac and Linux', 'node scripts/check-baselines.mjs'],
+        ['End-to-end tests', 'npm run test:e2e'],
+      ]),
 ]
 
 const results = []

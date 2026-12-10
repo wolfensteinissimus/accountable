@@ -3,7 +3,9 @@ import type { DashboardData } from '../../api/types'
 import { formatMoney, formatMoneyCompact, formatPercent, plural } from '../../lib/format'
 import { monthLabel } from './months'
 
-const CERULEAN = '#118AB2'
+// Token references (tokens.css), so the chart follows the light/dark mode.
+const CERULEAN = 'var(--info)'
+const DOT_RING = 'var(--chart-dot-ring)'
 
 interface TipProps {
   active?: boolean
@@ -84,30 +86,30 @@ export function Figures({ data }: { data: DashboardData }) {
                 <stop offset="100%" stopColor={CERULEAN} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="month"
               tickFormatter={(m: string) => monthLabel(m)}
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'var(--ink-muted)' }}
             />
             <YAxis
               tickFormatter={(v: number) => formatMoneyCompact(v)}
               tickLine={false}
               axisLine={false}
               width={56}
-              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'var(--ink-muted)' }}
             />
-            <Tooltip content={<RevenueTip />} cursor={{ stroke: 'rgba(7,59,76,0.3)', strokeWidth: 1 }} />
+            <Tooltip content={<RevenueTip />} cursor={{ stroke: 'var(--chart-cursor)', strokeWidth: 1 }} />
             <Area
               type="monotone"
               dataKey="revenue_won"
               stroke={CERULEAN}
               strokeWidth={2}
               fill="url(#revenueFill)"
-              dot={{ r: 4, fill: CERULEAN, stroke: '#fff', strokeWidth: 2 }}
-              activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 4, fill: CERULEAN, stroke: DOT_RING, strokeWidth: 2 }}
+              activeDot={{ r: 6, stroke: DOT_RING, strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>

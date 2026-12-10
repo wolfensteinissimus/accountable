@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { apiGet, save, uniq } from './helpers'
+import { E2E_NOON } from './today'
 
 interface Contact {
   id: number
@@ -45,7 +46,7 @@ async function logActivity(page: Page, type: string, text: string, followUp?: st
 
 test('log, edit, complete and delete activities on a contact and a deal (R50–R54)', async ({ page }) => {
   const { org, contact, deal } = await newContactWithDeal(page, 'lead')
-  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
+  const tomorrow = new Date(E2E_NOON.getTime() + 86_400_000).toISOString().slice(0, 10)
 
   // From the contact: linked to the contact only, at the top of their timeline.
   await page.goto(`/contacts/${contact.id}`)

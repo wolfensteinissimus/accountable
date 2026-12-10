@@ -8,29 +8,31 @@ export interface Swatch {
   fg: string
 }
 
-const MIDNIGHT = '#073B4C'
+// Colors are token references (tokens.css), so they follow the light/dark mode (§5.1).
+const ON_FILL = 'var(--on-fill)'
+const ON_FILL_STRONG = 'var(--on-fill-strong)'
 
 export const STAGE_COLORS: Record<StageId, Swatch> = {
-  new: { bg: '#CDD8DB', fg: MIDNIGHT },
-  qualified: { bg: '#FFC145', fg: MIDNIGHT },
-  proposal: { bg: '#F78C6B', fg: MIDNIGHT },
-  negotiation: { bg: '#118AB2', fg: '#FFFFFF' },
-  won: { bg: '#06D6A0', fg: MIDNIGHT },
-  lost: { bg: '#A8BAC0', fg: MIDNIGHT },
+  new: { bg: 'var(--stage-new)', fg: ON_FILL },
+  qualified: { bg: 'var(--stage-qualified)', fg: ON_FILL },
+  proposal: { bg: 'var(--stage-proposal)', fg: ON_FILL },
+  negotiation: { bg: 'var(--stage-negotiation)', fg: ON_FILL_STRONG },
+  won: { bg: 'var(--stage-won)', fg: ON_FILL },
+  lost: { bg: 'var(--stage-lost)', fg: 'var(--lost-text)' },
 }
 
 export const STATUS_COLORS: Record<StatusId, Swatch> = {
-  lead: { bg: '#118AB2', fg: '#FFFFFF' },
-  qualified: { bg: '#FFC145', fg: MIDNIGHT },
-  customer: { bg: '#06D6A0', fg: MIDNIGHT },
+  lead: { bg: 'var(--info)', fg: ON_FILL_STRONG },
+  qualified: { bg: 'var(--secondary)', fg: ON_FILL },
+  customer: { bg: 'var(--primary)', fg: ON_FILL },
 }
 
 export const ACTIVITY_COLORS: Record<ActivityType, Swatch> = {
-  note: { bg: '#FFC145', fg: MIDNIGHT },
-  call: { bg: '#06D6A0', fg: MIDNIGHT },
-  email: { bg: '#118AB2', fg: '#FFFFFF' },
-  stage_change: { bg: '#CDD8DB', fg: MIDNIGHT },
-  status_change: { bg: '#CDD8DB', fg: MIDNIGHT },
+  note: { bg: 'var(--secondary)', fg: ON_FILL },
+  call: { bg: 'var(--primary)', fg: ON_FILL },
+  email: { bg: 'var(--info)', fg: ON_FILL_STRONG },
+  stage_change: { bg: 'var(--stage-new)', fg: ON_FILL },
+  status_change: { bg: 'var(--stage-new)', fg: ON_FILL },
 }
 
 export const ACTIVITY_LABELS: Record<ActivityType, string> = {

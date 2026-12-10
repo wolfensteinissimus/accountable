@@ -22,4 +22,11 @@ describe('Rail', () => {
     expect(screen.getByRole('link', { name: 'Contacts' })).toHaveClass('active')
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveClass('active')
   })
+  it('ends with the mode toggle, after the five sections (§5.3)', () => {
+    renderAt('/')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    const toggle = screen.getByRole('button', { name: 'Switch to dark mode' })
+    expect(nav.lastElementChild).toBe(toggle)
+    expect(screen.getAllByRole('link').every((l) => l.compareDocumentPosition(toggle) & 4)).toBe(true)
+  })
 })

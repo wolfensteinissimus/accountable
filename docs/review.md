@@ -1,6 +1,6 @@
 # Review policy
 
-Every change is reviewed against this policy before it merges. The reviewer reports its findings and doesn't change any code.
+Every change is reviewed against this policy before it merges. The reviewer reports its findings and doesn't change any code. The findings are kept in `docs/changes/<branch name>/review.md`, each marked Important, other or nit, and later marked fixed or left with a reason, so `docs/IMPROVE.md` can see which mistakes repeat.
 
 ## Passes
 

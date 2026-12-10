@@ -3,8 +3,9 @@ import type { DashboardData } from '../../api/types'
 import { plural } from '../../lib/format'
 import { monthLabel } from './months'
 
-const WON = '#06D6A0'
-const LOST = '#A8BAC0'
+// Token references (tokens.css), so the chart follows the light/dark mode.
+const WON = 'var(--stage-won)'
+const LOST = 'var(--stage-lost)'
 
 interface Row {
   month: string
@@ -48,13 +49,13 @@ export function WonLost({ monthly }: { monthly: DashboardData['monthly'] }) {
             margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
             barCategoryGap="22%"
           >
-            <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="month"
               tickFormatter={(m: string) => monthLabel(m).slice(0, 1)}
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'var(--ink-muted)' }}
               interval={0}
             />
             <YAxis
@@ -64,10 +65,10 @@ export function WonLost({ monthly }: { monthly: DashboardData['monthly'] }) {
               tickLine={false}
               axisLine={false}
               width={28}
-              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'rgba(7,59,76,0.65)' }}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'var(--ink-muted)' }}
             />
-            <Tooltip content={<Tip />} cursor={{ fill: 'rgba(7,59,76,0.05)' }} />
-            <ReferenceLine y={0} stroke="rgba(7,59,76,0.3)" strokeWidth={2} />
+            <Tooltip content={<Tip />} cursor={{ fill: 'var(--chart-cursor-fill)' }} />
+            <ReferenceLine y={0} stroke="var(--chart-baseline)" strokeWidth={2} />
             <Bar dataKey="won" stackId="a" fill={WON} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             <Bar dataKey="lost" stackId="a" fill={LOST} radius={[0, 0, 4, 4]} isAnimationActive={false} />
           </BarChart>

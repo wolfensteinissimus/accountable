@@ -100,7 +100,7 @@ p {
   height: 40px;
   border-radius: 12px;
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-fill);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -120,13 +120,20 @@ p {
   font-weight: 500;
 }
 .rail-link:hover {
-  background: rgba(205, 216, 219, 0.1);
-  color: #fff;
+  background: var(--rail-hover);
+  color: var(--rail-ink-hover);
   text-decoration: none;
 }
 .rail-link.active {
-  background: rgba(6, 214, 160, 0.18);
+  background: var(--primary-tint);
   color: var(--primary);
+}
+/* The light/dark switch: a rail item at the foot of the rail (§5.3) */
+.mode-toggle {
+  margin-top: auto;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 .main {
   padding: 32px 40px 48px;
@@ -170,7 +177,7 @@ p {
   font-weight: 600;
   cursor: pointer;
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-fill);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -184,8 +191,8 @@ p {
   cursor: default;
 }
 .btn.dark {
-  background: var(--ink);
-  color: #fff;
+  background: var(--btn-dark);
+  color: var(--on-fill-strong);
 }
 .btn.ghost {
   background: var(--ink-faint);
@@ -193,7 +200,7 @@ p {
 }
 .btn.danger {
   background: var(--alert);
-  color: #fff;
+  color: var(--on-fill-strong);
 }
 .btn.small {
   min-height: 32px;
@@ -276,9 +283,12 @@ p {
   white-space: nowrap;
   line-height: 18px;
 }
+.badge.quiet {
+  background: var(--bg);
+}
 .badge.late {
   background: var(--alert);
-  color: #fff;
+  color: var(--on-fill-strong);
 }
 .late-date {
   color: var(--alert-text);
@@ -340,7 +350,7 @@ p {
   font-weight: 500;
 }
 .segmented button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--panel);
   box-shadow: var(--shadow);
   font-weight: 600;
 }
@@ -389,7 +399,7 @@ tbody tr.clickable {
   cursor: pointer;
 }
 tbody tr:hover {
-  background: rgba(7, 59, 76, 0.03);
+  background: var(--row-hover);
 }
 td.row-actions {
   white-space: nowrap;
@@ -503,7 +513,7 @@ dl.fields dd {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.4);
+  background: var(--overlay);
   z-index: 50;
 }
 .dialog {
@@ -511,12 +521,12 @@ dl.fields dd {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  background: #fff;
+  background: var(--panel);
   border-radius: 14px;
   width: min(520px, 94vw);
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-dialog);
   z-index: 51;
   padding: 24px;
 }
@@ -545,10 +555,10 @@ dl.fields dd {
 .combo-trigger {
   font-size: 14px;
   font-weight: 400;
-  border: 1px solid rgba(7, 59, 76, 0.2);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
-  background: #fff;
+  background: var(--panel);
   min-height: 40px;
   width: 100%;
 }
@@ -583,9 +593,9 @@ dl.fields dd {
   cursor: pointer;
 }
 .combo-pop {
-  background: #fff;
+  background: var(--panel);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(7, 59, 76, 0.2);
+  box-shadow: var(--shadow-pop);
   width: var(--radix-popover-trigger-width);
   z-index: 60;
   overflow: hidden;
@@ -596,6 +606,7 @@ dl.fields dd {
   border-bottom: 1px solid var(--ink-faint);
   padding: 10px 12px;
   outline: 0;
+  background: var(--panel);
 }
 .combo-pop [cmdk-list] {
   max-height: 240px;
@@ -616,9 +627,9 @@ dl.fields dd {
   color: var(--ink-muted);
 }
 .menu {
-  background: #fff;
+  background: var(--panel);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(7, 59, 76, 0.2);
+  box-shadow: var(--shadow-pop);
   padding: 4px;
   z-index: 60;
   min-width: 140px;
@@ -639,7 +650,7 @@ dl.fields dd {
 
 /* Skeleton loading */
 .skeleton {
-  background: linear-gradient(90deg, var(--ink-faint), rgba(7, 59, 76, 0.05), var(--ink-faint));
+  background: linear-gradient(90deg, var(--ink-faint), var(--ink-whisper), var(--ink-faint));
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
   border-radius: var(--radius-sm);
@@ -676,6 +687,9 @@ dl.fields dd {
     width: auto;
     padding: 8px 10px;
   }
+  .mode-toggle {
+    margin: 0 0 0 auto;
+  }
   .main {
     padding: 20px 16px;
   }
@@ -697,7 +711,7 @@ dl.fields dd {
   font-weight: 500;
 }
 input:checked + .seg-option {
-  background: #fff;
+  background: var(--panel);
   box-shadow: var(--shadow);
   font-weight: 600;
 }
@@ -734,7 +748,7 @@ input:focus-visible + .seg-option {
   align-items: start;
 }
 .board-column {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--column-bg);
   border-radius: var(--radius);
   padding: 12px;
   display: flex;
@@ -744,10 +758,10 @@ input:focus-visible + .seg-option {
   min-height: 360px;
 }
 .board-column.closed {
-  background: rgba(7, 59, 76, 0.04);
+  background: var(--column-closed);
 }
 .board-column.over {
-  background: rgba(6, 214, 160, 0.12);
+  background: var(--column-over);
 }
 .board-column-head {
   padding: 4px 4px 2px;
@@ -778,16 +792,16 @@ input:focus-visible + .seg-option {
   margin: -2px;
 }
 .deal-card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-sm);
   padding: 12px;
-  box-shadow: 0 1px 3px rgba(7, 59, 76, 0.1);
+  box-shadow: var(--shadow-card);
   cursor: grab;
   font-size: 13px;
   touch-action: none;
 }
 .deal-card:hover {
-  box-shadow: 0 2px 8px rgba(7, 59, 76, 0.14);
+  box-shadow: var(--shadow-card-hover);
 }
 .deal-card-name {
   font-size: 14px;
@@ -803,12 +817,12 @@ input:focus-visible + .seg-option {
 }
 .deal-card.placeholder {
   opacity: 0.35;
-  outline: 2px dashed rgba(6, 214, 160, 0.8);
+  outline: 2px dashed var(--drop-outline);
   outline-offset: -2px;
 }
 .deal-card.lifted {
   cursor: grabbing;
-  box-shadow: 0 12px 28px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-lift);
   transform: rotate(1deg);
 }
 .initials {
@@ -830,7 +844,7 @@ input:focus-visible + .seg-option {
   gap: 12px;
 }
 .strip-card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius);
   padding: 16px;
   display: flex;
@@ -842,10 +856,10 @@ input:focus-visible + .seg-option {
 .strip-card:hover {
   text-decoration: none;
   color: var(--ink);
-  box-shadow: 0 4px 14px rgba(7, 59, 76, 0.12);
+  box-shadow: var(--shadow-strip-hover);
 }
 .strip-card.closed {
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--panel-translucent);
 }
 .strip-top {
   display: flex;
@@ -907,9 +921,9 @@ input:focus-visible + .seg-option {
   color: var(--alert-text);
 }
 .chart-tip {
-  background: #fff;
+  background: var(--panel);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(7, 59, 76, 0.18);
+  box-shadow: var(--shadow-tip);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -942,10 +956,10 @@ input:focus-visible + .seg-option {
   background: var(--bg);
 }
 .follow-card.overdue {
-  background: rgba(239, 71, 111, 0.1);
+  background: var(--alert-tint);
 }
 .follow-card.today {
-  background: rgba(255, 193, 69, 0.18);
+  background: var(--secondary-tint);
 }
 .follow-card .check {
   margin-top: 2px;
@@ -1071,4 +1085,10 @@ input:focus-visible + .seg-option {
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
+}
+
+/* The stage selector on a deal's page: a smaller field (outline and panel from .field select) */
+.field .stage-select {
+  min-height: 36px;
+  padding: 4px 10px;
 }

@@ -74,13 +74,7 @@ export function DealPage() {
                 value={d.stage}
                 disabled={move.isPending}
                 onChange={(e) => move.mutate({ d, stage: e.target.value as StageId })}
-                style={{
-                  minHeight: 36,
-                  padding: '4px 10px',
-                  border: '1px solid rgba(7,59,76,.2)',
-                  borderRadius: 8,
-                  background: '#fff',
-                }}
+                className="stage-select"
               >
                 {STAGE_IDS.map((s) => (
                   <option key={s} value={s}>

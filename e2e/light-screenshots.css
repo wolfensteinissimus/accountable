@@ -1,0 +1,5 @@
+/* Applied only while the light-mode screenshots are taken: the mode toggle is hidden, so the
+   rail looks exactly as it did before dark mode existed and the baselines still apply (R9). */
+.mode-toggle {
+  visibility: hidden;
+}
