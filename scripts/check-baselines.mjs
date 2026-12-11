@@ -1,6 +1,6 @@
 // Every Playwright screenshot baseline must exist for both platforms the tests run on: Mac
-// (where they're written) and Linux (GitHub's CI runner). A baseline committed for one platform
-// only passes locally and fails in CI, so this catches it before a push.
+// (where they're written) and Linux. A baseline committed for one platform passes there and
+// fails on the other, so this catches it before a push.
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -27,8 +27,8 @@ if (missing.length) {
     [
       'Screenshot baselines are missing for a platform:',
       ...missing.map((f) => `  ${f}`),
-      'Take the Linux ones from a CI run (Playwright writes a missing baseline as the actual image',
-      'in the uploaded report), from code that looks the way the baseline should prove.',
+      'Take the Linux ones by running the end-to-end tests on Linux (Playwright writes a missing',
+      'baseline as the actual image), from code that looks the way the baseline should prove.',
     ].join('\n'),
   )
   process.exit(1)

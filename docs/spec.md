@@ -50,7 +50,7 @@ accountable/
 │       └── lib/            # formatting (money, dates), stage metadata, board ordering
 ├── e2e/                    # Playwright Test
 ├── scripts/                # npm run check, its secrets scan and screenshot-baseline check, and the hooks' scripts
-└── .github/workflows/      # CI: gitleaks, then npm run check, on every push
+└── .github/workflows/      # CI: gitleaks, then npm run check:quick, on every push
 ```
 
 - The frontend calls the backend's JSON API under `/api`. In development Vite proxies `/api` to the backend, so the browser sees one origin.

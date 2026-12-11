@@ -32,7 +32,7 @@ Run `npm run check` before you call a piece of work done, and fix whatever it fi
 - a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901)
 - tsc for the frontend and the end-to-end tests; ty for the backend
 - gitleaks, for secrets in every commit and in the files git sees (the git-ignored `.env` is left out)
-- every Playwright screenshot baseline exists for both Mac (`-darwin.png`) and Linux (`-linux.png`), so a baseline that only passes locally can't reach CI
+- every Playwright screenshot baseline exists for both Mac (`-darwin.png`) and Linux (`-linux.png`), so the end-to-end tests pass on either
 - `npm test`, with unit test coverage of at least 80% on the backend and the frontend
 
 `npm run check:quick` runs the same checks without the end-to-end tests, for a faster loop while working. `npm run format` fixes the formatting.
@@ -42,9 +42,9 @@ Hooks run some of these for you:
 - **git pre-commit** (lefthook, installed by `npm install`): formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes. No tests, so it stays quick.
 - **Claude Code, at the end of each turn**: runs `npm run check:quick` and sends any failure back to fix. It blocks once, then lets the turn end.
 - **Claude Code, before any edit**: refuses changes to `.env`, which holds the user's own keys. Ask the user to change it.
-- **GitHub Actions, on every push to any branch** (`.github/workflows/ci.yml`): scans every commit with gitleaks first, then runs `npm run check`. If it fails, the Playwright report is uploaded with the run.
+- **GitHub Actions, on every push to any branch** (`.github/workflows/ci.yml`): scans every commit with gitleaks first, then runs `npm run check:quick`. It leaves out the end-to-end tests, which run only on your computer in `npm run check`.
 
-A local pass isn't the last word: GitHub's Linux runner is slower than a Mac and keeps its own screenshot baselines, and twice now something passed locally and failed there. Work that is pushed is done when its CI run passes.
+CI is the only place the unit tests run on Linux, on a machine slower than a Mac, and twice now something passed locally and failed there. The end-to-end tests run nowhere but your computer, so run `npm run check` before every merge. Work that is pushed is done when its CI run passes and `npm run check` passes locally.
 
 Don't weaken a check to make it pass: no disabling a rule, lowering a limit or excluding code. Fix the code. If a rule doesn't suit this project, ask first.
 
