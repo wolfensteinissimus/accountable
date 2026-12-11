@@ -6,7 +6,7 @@ The MVP was built in phases, following `docs/changes/mvp/plan.md`.
 
 - `docs/changes/mvp/intent.md`: the MVP intent, with open points settled by interviewing the product owner.
 - `docs/spec.md`: requirements and design for the MVP.
-- Design direction chosen from three clickable mockups: the Midnight navigation rail with the pipeline strip first on the dashboard, plain type with no italics. `docs/spec.md` §5 records it.
+- Design direction chosen from three clickable mockups: the Midnight navigation rail with the pipeline strip first on the dashboard, plain type with no italics. §5 of the spec records it.
 - `docs/changes/mvp/plan.md`: files, order of work, risks, and seven phases with the tests that prove each.
 - Phase 1, project skeleton: npm workspace and scripts, uv project, FastAPI with `/api/meta`, Vite + React app with brand tokens, bundled fonts and the navigation rail; pytest, Vitest and Playwright wired into `npm test`.
 
@@ -57,6 +57,11 @@ The MVP in `docs/spec.md` is complete.
   - `AGENTS.md` says pushed work is done when CI passes, and that a change should search the spec and plan for any wording it makes stale.
   - Reviews are kept in the change's folder.
   - `IMPROVE.md` says where to look for repeated mistakes, and its file names now match the real ones.
+
+### Multi-user (branch `multi-user`, `docs/changes/multi-user/`)
+
+- `docs/changes/multi-user/intent.md`: the intent, with open points settled with the product owner.
+- The spec split by area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The wording, requirement numbers and section numbers are unchanged. `AGENTS.md` and `docs/review.md` say how to read, update and review the area files.
 
 ## How to run it
 

@@ -4,19 +4,22 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Read first
 
-`docs/spec.md` describes the whole product as it stands today. Read it before anything else. It is the source of truth: when code and spec disagree, one of them is wrong.
+`docs/spec.md` is a short summary of the whole product as it stands today, with an index. Read it before anything else. The detail is in one file per area in `docs/specs/`, such as `docs/specs/deals.md`. Then read only the area files the current change touches; the index says which file holds each requirement (R31) and section (§5.3).
+
+Together they are the spec, and the spec is the source of truth: when code and spec disagree, one of them is wrong.
 
 ## Changes
 
 Each change to the product has its own folder, `docs/changes/<branch name>/`, named after the git branch it's built on. The folder holds that change's `intent.md` (what the change is for) and `plan.md` (how it gets built), and anything else the change produces, such as its review.
 
-Read only the current change's folder: the one named after the branch you're on. The other folders are the history of past changes. They don't describe the product as it is now, so don't read them for that; `docs/spec.md` does. The first change, the MVP, is in `docs/changes/mvp/`.
+Read only the current change's folder: the one named after the branch you're on. The other folders are the history of past changes. They don't describe the product as it is now, so don't read them for that; the spec does. The first change, the MVP, is in `docs/changes/mvp/`.
 
-A change updates `docs/spec.md` so it describes the product as it will be once the change is merged. When the change alters a color, name, file or behaviour, search `docs/spec.md` and the change's `plan.md` for the old wording and update every place that still describes it: a stale line elsewhere in the spec is the finding reviews keep catching.
+A change updates the spec in the same change, so it describes the product as it will be once the change is merged: every area file the change affects, and `docs/spec.md` when the summary, the index or what's not in the product changes. Each fact lives in one file. A new area gets its own file in `docs/specs/` and a row in the index; requirement and section numbers are never reused or renumbered, because code and tests cite them. When the change alters a color, name, file or behaviour, search `docs/spec.md`, all of `docs/specs/` and the change's `plan.md` for the old wording and update every place that still describes it: a stale line elsewhere in the spec is the finding reviews keep catching.
 
 ## Where to find things
 
-- `docs/spec.md`: the whole product, first thing to read
+- `docs/spec.md`: summary of the whole product and index, first thing to read
+- `docs/specs/<area>.md`: the detail of each area; read the ones the change touches
 - `docs/changes/<branch name>/`: the current change's intent and plan
 - `docs/TECH_STACK.md`: the stack
 - `docs/standards.md`: the coding standards, for any code you write
