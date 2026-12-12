@@ -39,11 +39,12 @@ See also: `records.md` for the table, forms and deletes; `pipeline.md` for the b
 | organization_id | int FK, nullable | set null on delete |
 | contact_id | int FK → contacts, nullable | main contact; set null on delete |
 | stage | text, not null | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost` |
-| value_cents | int, not null | ≥ 0 |
+| value_cents | 64-bit int, not null | ≥ 0 |
 | probability | int, not null | 0–100 |
 | close_date | text | expected, or actual once closed |
 | position | int, not null | order within its stage column, 0 at top |
 | created_at, updated_at | text | |
+| created_by, updated_by | text FK → people, nullable | who added it and who last changed it (R88); empty for sample data |
 
 ## 4. API
 
@@ -58,4 +59,4 @@ See also: `records.md` for the table, forms and deletes; `pipeline.md` for the b
 ## 5.5 Screens
 
 **Deals list**: columns Name, Organization, Contact, Stage, Value, Probability, Expected revenue, Close date. Late deals marked.
-**Deal page**: header with name, stage badge, value; details panel (organization, main contact, probability, close date, expected revenue), a stage selector that applies R31; timeline on the right with "Log activity".
+**Deal page**: header with name, stage badge, value; details panel (organization, main contact, probability, close date, expected revenue, who added it (R89)), a stage selector that applies R31; timeline on the right with "Log activity".

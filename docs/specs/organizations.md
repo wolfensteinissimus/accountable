@@ -21,6 +21,7 @@ See also: `records.md` for the table, forms and deletes; `activities.md` (R52) f
 | industry | text | free text, with suggestions in the form |
 | notes | text | |
 | created_at, updated_at | text | |
+| created_by, updated_by | text FK → people, nullable | who added it and who last changed it (R88); empty for sample data |
 
 ## 4. API
 
@@ -34,4 +35,4 @@ See also: `records.md` for the table, forms and deletes; `activities.md` (R52) f
 ## 5.5 Screens
 
 **Organizations list**: columns Name, Industry, Website (link, opens in a new tab), Contacts, Deals, Open value.
-**Organization page**: details panel (name, industry, website, notes, Edit/Delete) at the top left; Contacts and Deals tables in panels below it; the merged timeline in a right-hand column.
+**Organization page**: details panel (name, industry, website, notes, who added it (R89), Edit/Delete) at the top left; Contacts and Deals tables in panels below it; the merged timeline in a right-hand column.

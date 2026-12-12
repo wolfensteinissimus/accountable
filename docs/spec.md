@@ -16,9 +16,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ### What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one salesperson, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional. No other systems are involved.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM that a small team shares on the web: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional. Everyone signs in with an email and password, works on the same records and can do everything; each record shows who added it. It runs on Render, and Supabase holds the data and checks who's signing in. No other systems are involved.
 
-It has five sections: the **Dashboard** (the landing page, showing how sales are going), **Organizations**, **Contacts** (including leads and customers), **Deals**, and the **Pipeline** board. It keeps four kinds of record: organizations, contacts, deals and activities (notes, calls and emails, with follow-ups). It comes with a large set of realistic sample data, and every change is kept between restarts. It has a light mode, the default, and a dark mode, switched with a toggle on every page.
+It has five sections: the **Dashboard** (the landing page, showing how sales are going), **Organizations**, **Contacts** (including leads and customers), **Deals**, and the **Pipeline** board. It keeps four kinds of record: organizations, contacts, deals and activities (notes, calls and emails, with follow-ups). It comes with a large set of realistic sample data, and every change is kept between restarts. A search box at the top of every page finds any organization, contact or deal. A menu under your initials holds the theme (light, dark or system, which follows the device and is the default) and signing out.
 
 ---
 
@@ -26,8 +26,10 @@ It has five sections: the **Dashboard** (the landing page, showing how sales are
 
 | Area file | Covers | Requirements | Sections |
 |---|---|---|---|
-| `docs/specs/architecture.md` | code layout, libraries, commands, data and API conventions, `/api/meta` | | §1, §3 and §4 conventions |
-| `docs/specs/shell.md` | starting the app, saving, light and dark mode, navigation, routes | R1–R9 | §5.3 |
+| `docs/specs/architecture.md` | code layout, settings, startup and migrations, libraries, commands, data and API conventions, `/api/meta` | | §1, §3 and §4 conventions |
+| `docs/specs/shell.md` | starting the app, saving, the theme, navigation, the top bar, routes | R1–R9 | §5.3 |
+| `docs/specs/sign-in.md` | signing in and out, people's names, who added a record, working together, the user menu | R80–R89, R110–R112 | its parts of §3, §4, §5.5 |
+| `docs/specs/search.md` | the search box in the top bar | R90–R95 | its parts of §4, §5.5 |
 | `docs/specs/design.md` | fonts, color tokens, tone, formatting, shared components, accessibility | | §5.1, §5.2, §5.4, §5.6 |
 | `docs/specs/records.md` | tables, forms, validation and delete confirmations shared by the three record types | R10–R15, R24, R43 | |
 | `docs/specs/organizations.md` | organizations | R20, R40 | its parts of §3, §4, §5.5 |
@@ -38,6 +40,7 @@ It has five sections: the **Dashboard** (the landing page, showing how sales are
 | `docs/specs/dashboard.md` | figures, charts, follow-up lists, recent activity | R60–R67 | its parts of §4, §5.5 |
 | `docs/specs/sample-data.md` | the sample data | | §6 |
 | `docs/specs/testing.md` | what the tests cover and how they run | | §7 |
+| `docs/specs/deployment.md` | running on Render and Supabase, serving the built app | R100–R103 | §9 |
 
 §0 (the product) and §8 (not in the product) are in this file.
 
@@ -45,4 +48,4 @@ It has five sections: the **Dashboard** (the landing page, showing how sales are
 
 ## 8. Not in the product
 
-Accountable doesn't have: sign-in, user accounts or several users; following the device's own dark mode setting; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. It runs only on the computer it's started on. Any of these can be added by a future change, which updates this spec.
+Accountable doesn't have: roles or permissions; a sign-up page, password reset, or signing in with Google or a magic link; names or pictures people set for themselves; live updates of a page that's already open; a way to move the data in a local SQLite file to Supabase; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. Any of these can be added by a future change, which updates this spec.

@@ -36,6 +36,7 @@ See also: `deals.md` (R31) for the stage and status entries the app writes itsel
 | follow_up_date | text | user types only |
 | done | bool, not null | default false |
 | created_at, updated_at | text | |
+| created_by, updated_by | text FK → people, nullable | who added it and who last changed it (R88); empty for sample data |
 
 A check keeps at least one of `contact_id` and `deal_id` set.
 

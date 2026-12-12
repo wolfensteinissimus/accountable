@@ -2,7 +2,7 @@
 
 Part of the Accountable spec; the index is in `docs/spec.md`. The look every screen shares: fonts, colors, tone, formatting, shared components and accessibility.
 
-See also: `shell.md` for layout and navigation (§5.3); each area's own file for its screens (§5.5).
+See also: `shell.md` for layout and navigation (§5.3); each area's own file for its screens (§5.5), including the sign-in screen and user menu (`sign-in.md`) and the search box (`search.md`).
 
 ## 5. Design
 
@@ -19,7 +19,7 @@ From the brand skill, which takes priority over general design guidance.
 
 **Type scale**: page title 28/600, section title 18/600, body 14/400, small and labels 12/500, KPI figure 32/500 in JetBrains Mono.
 
-**Modes.** There are two modes, light (the default) and dark. Each mode is one set of values for the same color tokens, all in `frontend/src/theme/tokens.css`: light under `:root`, dark under `:root[data-theme='dark']`. Components use only the tokens, never a raw color and never a dark-only override of their own, so everything follows the mode by itself (R7). Each mode also sets `color-scheme` (`light` or `dark`), so native scrollbars, date pickers and form controls match.
+**Modes.** There are two modes, light and dark; the theme (R7) decides which is in force. Each mode is one set of values for the same color tokens, all in `frontend/src/theme/tokens.css`: light under `:root`, dark under `:root[data-theme='dark']`. Components use only the tokens, never a raw color and never a dark-only override of their own, so everything follows the mode by itself (R7). Each mode also sets `color-scheme` (`light` or `dark`), so native scrollbars, date pickers and form controls match.
 
 **Color tokens** (CSS variables in `frontend/src/theme/tokens.css`)
 
@@ -93,9 +93,9 @@ Every component takes its colors from the tokens (§5.1), so each one below look
 - **Money**: renders JetBrains Mono with currency (§5.2).
 - **FormDialog** (Radix Dialog + React Hook Form + Zod): 520 px wide, title "Add deal" / "Edit deal", labelled fields, required fields marked, Cancel and a primary Save button. Escape and Cancel close without saving. Selects for organization and contact are searchable comboboxes.
 - **ConfirmDialog**: title "Delete {name}?", the effect from R43 as body text, Cancel and a Raspberry "Delete" button. Focus starts on Cancel.
-- **Timeline**: a vertical list; each entry has a round icon in its type color (note, call, email, or a stage/status icon for system entries), the description, linked records as links, and the date and time. Follow-ups show "Follow up 14 Mar" with a done checkbox; overdue ones in Raspberry. User entries have Edit and Delete in a menu. System entries are styled quieter (muted text, smaller icon).
+- **Timeline**: a vertical list; each entry has a round icon in its type color (note, call, email, or a stage/status icon for system entries), the description, linked records as links, the date and time, and who added it ("by Priya Shah", R89). Follow-ups show "Follow up 14 Mar" with a done checkbox; overdue ones in Raspberry. User entries have Edit and Delete in a menu. System entries are styled quieter (muted text, smaller icon).
 - **Toasts** (Sonner) confirm saves and deletes ("Deal saved") and report errors. Their colors come from the toast tokens (§5.1) through Sonner's `--normal-bg`, `--normal-text` and `--normal-border` variables, so they follow the mode and look as before in light mode.
-- **Charts** (Recharts): axis labels, ticks and tooltips use `--ink-muted` and `--panel`, grid lines `--ink-faint`, series the brand fills; colors are read from the tokens, so a chart redraws in the new mode when the toggle is used.
+- **Charts** (Recharts): axis labels, ticks and tooltips use `--ink-muted` and `--panel`, grid lines `--ink-faint`, series the brand fills; colors are read from the tokens, so a chart redraws when the mode changes.
 
 ### 5.6 Accessibility and polish
 
@@ -104,4 +104,4 @@ Every component takes its colors from the tokens (§5.1), so each one below look
 - Charts have accessible titles and a tooltip on hover; figures are also in text nearby (KPI tiles, stage table).
 - Loading states use skeleton blocks the size of the content, not spinners, so the layout doesn't jump.
 - Transitions are short (150 ms) and respect `prefers-reduced-motion`. Switching mode is instant, with no color transition.
-- The mode toggle is a real button, reachable by keyboard like the rail links, with the focus ring in both modes.
+- The user menu and the search box work fully by keyboard, with the focus ring in both modes.

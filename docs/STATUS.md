@@ -62,6 +62,7 @@ The MVP in `docs/spec.md` is complete.
 
 - `docs/changes/multi-user/intent.md`: the intent, with open points settled with the product owner.
 - The spec split by area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The wording, requirement numbers and section numbers are unchanged. `AGENTS.md` and `docs/review.md` say how to read, update and review the area files.
+- The spec describes the product with this change, ahead of the build: new area files `sign-in.md`, `search.md` and `deployment.md`, and the others updated. None of it is built yet.
 
 ## How to run it
 

@@ -22,6 +22,7 @@ See also: `records.md` for the table, forms and deletes; `deals.md` (R31, R34) f
 | organization_id | int FK → organizations, nullable | set null on delete |
 | status | text, not null | `lead`, `qualified`, `customer` |
 | created_at, updated_at | text | |
+| created_by, updated_by | text FK → people, nullable | who added it and who last changed it (R88); empty for sample data |
 
 ## 4. API
 
@@ -34,4 +35,4 @@ See also: `records.md` for the table, forms and deletes; `deals.md` (R31, R34) f
 ## 5.5 Screens
 
 **Contacts list**: status filter as a segmented control with counts above the table; columns Name, Organization, Job title, Email, Phone, Status.
-**Contact page**: details panel with status badge and organization link; their deals in a small table; timeline on the right with "Log activity".
+**Contact page**: details panel with status badge, organization link and who added it (R89); their deals in a small table; timeline on the right with "Log activity".

@@ -2,7 +2,7 @@
 
 Part of the Accountable spec; the index is in `docs/spec.md`. What `npm run seed` and a new database contain.
 
-See also: `architecture.md` (§1) for when the database is seeded; `shell.md` (R4).
+See also: `architecture.md` (§1) for when the database is seeded; `shell.md` (R4) for resetting it.
 
 ## 6. Sample data
 
@@ -18,4 +18,6 @@ See also: `architecture.md` (§1) for when the database is seeded; `shell.md` (R
   - Contacts of won deals are customers, consistent with R31.
 - **About 400 activities**: notes, calls and emails across contacts and deals over the past year, plus stage-change entries that match each deal's stage history. Between 8 and 12 follow-ups are overdue, 8–12 due in the next 7 days, some further out, and many done.
 
-`npm run seed` drops and recreates the tables, then loads the data. It prints what it did ("Loaded 50 organizations, 150 contacts, 100 deals, 400 activities.").
+None of it was added by a person, so it shows "Sample data" where a name would be (R88). Nothing in it signs in or needs an account.
+
+`npm run seed` drops and recreates the tables, then loads the data; on Postgres only with its flag (R4). People are recorded again the next time they use the app. It prints what it did ("Loaded 50 organizations, 150 contacts, 100 deals, 400 activities.").

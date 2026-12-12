@@ -19,7 +19,7 @@ See also: `deals.md` for the stage rule (R31), late deals (R35), the `position` 
 
 ### Ordering on the board
 
-`position` is a dense integer order per stage. Moving a deal calls one endpoint with the target stage and index; the backend, in one transaction, closes the gap in the old column, opens a slot in the new one and writes the deal there. With about 100 deals this is cheap and keeps positions simple.
+`position` is a dense integer order per stage. Moving a deal calls one endpoint with the target stage and index; the backend, in one transaction, closes the gap in the old column, opens a slot in the new one and writes the deal there. Anything that changes the order (a move, a stage change, adding or deleting a deal) first takes one lock for the whole board on Postgres, so two people doing it at once can't leave gaps or repeats. With about 100 deals this is cheap and keeps positions simple.
 
 ## 5.5 Screens
 
