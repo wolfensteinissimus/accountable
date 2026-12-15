@@ -30,3 +30,13 @@ def test_detail_has_their_deals(api, client):
     c = api.contact()
     api.deal(contact_id=c["id"])
     assert len(api.ok(client.get(f"/api/contacts/{c['id']}"))["deals"]) == 1
+
+
+def test_listed_by_name_ignoring_case(api, client):
+    """Spec §3: put in order in Python, so SQLite and Postgres agree; also on an organization's page."""
+    org = api.org()
+    for name in ("zoe Park", "Ana Ruiz", "ben Ito", "Ben Adler"):
+        api.contact(name=name, organization_id=org["id"])
+    expected = ["Ana Ruiz", "Ben Adler", "ben Ito", "zoe Park"]
+    assert [c["name"] for c in api.ok(client.get("/api/contacts"))] == expected
+    assert [c["name"] for c in api.ok(client.get(f"/api/organizations/{org['id']}"))["contacts"]] == expected

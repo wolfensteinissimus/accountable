@@ -76,3 +76,31 @@ def test_validation(api, client):
     assert client.post(f"/api/deals/{d['id']}/move", json={"stage": "maybe", "index": 0}).status_code == 422
     assert client.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": -1}).status_code == 422
     assert client.post("/api/deals/999/move", json={"stage": "new", "index": 0}).status_code == 404
+
+
+def test_every_change_to_the_order_takes_the_board_lock_first(api, client, engine, monkeypatch):
+    """Postgres runs requests side by side, so the lock comes before the deal is even read (pipeline.md)."""
+    from sqlalchemy import event
+
+    from accountable import rules
+    from accountable.routers import deals as deals_router
+
+    log = []
+    monkeypatch.setattr(rules, "board_lock", lambda conn: log.append("LOCK"))
+    monkeypatch.setattr(deals_router, "board_lock", lambda conn: log.append("LOCK"))
+    event.listen(engine, "before_cursor_execute", lambda conn, cursor, sql, *rest: log.append(sql))
+
+    def first_touch_of_deals_after_lock(request):
+        log.clear()
+        assert request().is_success
+        touches = [s for s in log if s == "LOCK" or " deals" in s]
+        assert touches and touches[0] == "LOCK", log
+
+    d = api.deal(name="a")
+    first_touch_of_deals_after_lock(lambda: client.post("/api/deals", json={"name": "b", "value": 1}))
+    first_touch_of_deals_after_lock(
+        lambda: client.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": 1})
+    )
+    body = {k: d[k] for k in ("name", "organization_id", "contact_id", "value", "probability", "close_date")}
+    first_touch_of_deals_after_lock(lambda: client.put(f"/api/deals/{d['id']}", json={**body, "stage": "won"}))
+    first_touch_of_deals_after_lock(lambda: client.delete(f"/api/deals/{d['id']}"))

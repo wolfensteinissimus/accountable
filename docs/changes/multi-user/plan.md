@@ -361,7 +361,7 @@ Run against the stand-in for Supabase Auth, on SQLite, with no internet and no r
 
 ### By hand
 
-The automated tests never touch Supabase, so these are done before the phase they belong to is called done (spec §7):
+The automated tests never touch Supabase, so these are done before the phase they belong to is called done (spec §7). The step-by-step list is in `by-hand.md`.
 
 - **Phase 1, Postgres**: a first start on an empty Supabase database loads the sample data into the `accountable` schema; add, edit, move and delete each kind of record; two people see each other's names; `npm run seed` refuses and leaves the data as it was, and `-- --replace-team-data` resets it; two starts at once, one migrates; signing up with the publishable key is refused.
 - **Phase 2, Postgres**: search with accents, `%` and mixed case gives the same results as on SQLite.

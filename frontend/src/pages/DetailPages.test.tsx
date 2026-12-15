@@ -51,6 +51,8 @@ const entry: Activity = {
   follow_up_date: null,
   done: false,
   system: false,
+  created_by: 'Tom Reed',
+  updated_by: 'Tom Reed',
 }
 
 const common = { 'GET /meta': meta, 'GET /organizations': [org(1, 'Northwind')], 'GET /contacts': [priya] }
@@ -90,6 +92,17 @@ describe('Organization page', () => {
     expect(await screen.findByText('Pricing call with the buyer')).toBeInTheDocument()
     // An organization's timeline gathers activities; they're logged on contacts and deals.
     expect(within(section('Timeline')).queryByRole('button', { name: 'Log activity' })).toBeNull()
+  })
+
+  it('says who added it, and who changed it last once someone has (R89)', async () => {
+    renderAt('/organizations/1', {
+      ...routes,
+      'GET /organizations/1': { ...northwind, updated_by: 'Tom Reed', updated_at: '2026-03-14T16:40:00' },
+    })
+    const details = await screen.findByRole('region', { name: 'Details' })
+    expect(details).toHaveTextContent('Added by Alex Rivera, 1 Jan 2026')
+    expect(details).toHaveTextContent('Last changed by Tom Reed, 14 Mar 2026')
+    expect(await within(section('Timeline')).findByText('by Tom Reed')).toBeInTheDocument()
   })
 
   it('adds a contact or a deal for this organization', async () => {
@@ -155,6 +168,13 @@ describe('Contact page', () => {
     expect(within(details).getByText('+1 555 0100')).toBeInTheDocument()
     expect(within(section('Deals')).getByText('$48,500 USD')).toBeInTheDocument()
     expect(await screen.findByText('Pricing call with the buyer')).toBeInTheDocument()
+  })
+
+  it('says who added it, and no change line when nobody has changed it (R89)', async () => {
+    renderAt('/contacts/7', routes)
+    const details = await screen.findByRole('region', { name: 'Details' })
+    expect(details).toHaveTextContent('Added by Alex Rivera, 1 Jan 2026')
+    expect(details).not.toHaveTextContent('Last changed')
   })
 
   it('logs an activity on the contact only (R50, R51)', async () => {
@@ -231,6 +251,24 @@ describe('Deal page', () => {
     expect(within(details).getByText('$24,250 USD')).toBeInTheDocument()
     expect(within(details).getByText('Expected close')).toBeInTheDocument()
     expect(await screen.findByText('Pricing call with the buyer')).toBeInTheDocument()
+  })
+
+  it('says who added it and who changed it last (R89)', async () => {
+    renderAt('/deals/4', {
+      ...routes,
+      'GET /deals/4': { ...scanners, updated_by: 'Sam Okafor', updated_at: '2026-02-03T11:00:00' },
+    })
+    const details = await screen.findByRole('region', { name: 'Details' })
+    expect(details).toHaveTextContent('Added by Alex Rivera, 1 Jan 2026')
+    expect(details).toHaveTextContent('Last changed by Sam Okafor, 3 Feb 2026')
+  })
+
+  it('shows "Sample data" for a sample record (R88, R89)', async () => {
+    const sample = { ...scanners, created_by: 'Sample data', updated_by: 'Sample data' }
+    renderAt('/deals/4', { 'GET /deals/4': sample, 'GET /deals/4/timeline': [] })
+    const details = await screen.findByRole('region', { name: 'Details' })
+    expect(details).toHaveTextContent('Sample data, 1 Jan 2026')
+    expect(details).not.toHaveTextContent('Added by')
   })
 
   it('changes the stage through the same rule as the board (R31)', async () => {

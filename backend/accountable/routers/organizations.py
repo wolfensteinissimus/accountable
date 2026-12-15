@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, insert, update
 
 from .. import repo, rules
+from ..auth import CurrentPerson
 from ..db import Conn, organizations
 from ..schemas import OrganizationIn
 
@@ -14,50 +15,45 @@ def _exists(conn: Connection, org_id: int) -> None:
 
 
 @router.get("")
-def list_organizations(conn: Conn) -> list[dict]:
+def list_organizations(conn: Conn, me: CurrentPerson) -> list[dict]:
     return repo.list_organizations(conn)
 
 
 @router.post("", status_code=201)
-def create_organization(body: OrganizationIn, conn: Conn) -> dict:
-    stamp = rules.now_iso()
+def create_organization(body: OrganizationIn, conn: Conn, me: CurrentPerson) -> dict:
     new_id = conn.execute(
-        insert(organizations)
-        .values(**body.model_dump(), created_at=stamp, updated_at=stamp)
-        .returning(organizations.c.id)
+        insert(organizations).values(**body.model_dump(), **rules.stamps(me.id)).returning(organizations.c.id)
     ).scalar_one()
     return repo.get_organization(conn, new_id)
 
 
 @router.get("/{org_id}")
-def get_organization(org_id: int, conn: Conn) -> dict:
+def get_organization(org_id: int, conn: Conn, me: CurrentPerson) -> dict:
     return repo.get_organization(conn, org_id)
 
 
 @router.put("/{org_id}")
-def update_organization(org_id: int, body: OrganizationIn, conn: Conn) -> dict:
+def update_organization(org_id: int, body: OrganizationIn, conn: Conn, me: CurrentPerson) -> dict:
     _exists(conn, org_id)
     conn.execute(
-        update(organizations)
-        .where(organizations.c.id == org_id)
-        .values(**body.model_dump(), updated_at=rules.now_iso())
+        update(organizations).where(organizations.c.id == org_id).values(**body.model_dump(), **rules.changed(me.id))
     )
     return repo.get_organization(conn, org_id)
 
 
 @router.get("/{org_id}/delete-impact")
-def organization_delete_impact(org_id: int, conn: Conn) -> dict:
+def organization_delete_impact(org_id: int, conn: Conn, me: CurrentPerson) -> dict:
     _exists(conn, org_id)
     return rules.organization_impact(conn, org_id)
 
 
 @router.delete("/{org_id}", status_code=204)
-def delete_organization(org_id: int, conn: Conn) -> None:
+def delete_organization(org_id: int, conn: Conn, me: CurrentPerson) -> None:
     _exists(conn, org_id)
     rules.delete_organization(conn, org_id)
 
 
 @router.get("/{org_id}/timeline")
-def timeline(org_id: int, conn: Conn) -> list[dict]:
+def timeline(org_id: int, conn: Conn, me: CurrentPerson) -> list[dict]:
     _exists(conn, org_id)
     return repo.organization_timeline(conn, org_id)

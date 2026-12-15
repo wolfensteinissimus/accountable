@@ -1,14 +1,20 @@
-import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { apiGet } from './helpers'
 
 /**
- * Light mode looks exactly as it did before dark mode was added (R9). The baselines in
- * light-screenshots.spec.ts-snapshots/ were taken before any styling changed. This project
- * runs first, on the freshly seeded data, with the backend and the browser on a fixed day.
+ * Light mode changes only where the spec says so (R9). The baselines in
+ * light-screenshots.spec.ts-snapshots/ are approved by eye whenever a change alters light mode on
+ * purpose. This project runs first, on the freshly seeded data, with the backend and the browser
+ * on a fixed day. The user menu's button is masked: its initials depend on who's signed in. It's
+ * found even when an open dialog hides the rest of the page from screen readers.
  */
-const options = { stylePath: path.join(__dirname, 'light-screenshots.css'), animations: 'disabled' } as const
+function options(page: Page) {
+  return {
+    animations: 'disabled' as const,
+    mask: [page.getByRole('button', { name: /^Your account/, includeHidden: true })],
+  }
+}
 
 // Recharts measures its axis labels once, when a chart first draws. If the bundled fonts were
 // still loading then, a label lands a few pixels off. So every API answer waits until the
@@ -38,30 +44,30 @@ async function settled(page: Page, path: string) {
 
 test('the dashboard', async ({ page }) => {
   await settled(page, '/')
-  await expect(page).toHaveScreenshot('dashboard.png', { ...options, fullPage: true })
+  await expect(page).toHaveScreenshot('dashboard.png', { ...options(page), fullPage: true })
 })
 
 test('the pipeline', async ({ page }) => {
   await settled(page, '/pipeline')
   await expect(page.locator('.deal-card').first()).toBeVisible()
-  await expect(page).toHaveScreenshot('pipeline.png', { ...options, fullPage: true })
+  await expect(page).toHaveScreenshot('pipeline.png', { ...options(page), fullPage: true })
 })
 
 test('the contacts table', async ({ page }) => {
   await settled(page, '/contacts')
   await expect(page.locator('tbody tr').first()).toBeVisible()
-  await expect(page).toHaveScreenshot('contacts.png', { ...options, fullPage: true })
+  await expect(page).toHaveScreenshot('contacts.png', { ...options(page), fullPage: true })
 })
 
 test('a deal page', async ({ page }) => {
   const [deal] = await apiGet<{ id: number }[]>(page, '/deals')
   await settled(page, `/deals/${deal.id}`)
-  await expect(page).toHaveScreenshot('deal.png', { ...options, fullPage: true })
+  await expect(page).toHaveScreenshot('deal.png', { ...options(page), fullPage: true })
 })
 
 test('the add deal dialog', async ({ page }) => {
   await settled(page, '/deals')
   await page.getByRole('button', { name: 'Add deal' }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page).toHaveScreenshot('add-deal-dialog.png', options)
+  await expect(page).toHaveScreenshot('add-deal-dialog.png', options(page))
 })

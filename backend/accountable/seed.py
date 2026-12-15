@@ -1,4 +1,6 @@
-"""Sample data (spec §6). `npm run seed` drops the tables, recreates them and loads this.
+"""Sample data (spec §6). `npm run seed` drops the tables, recreates them through the migrations and
+loads this, on SQLite at once and on Postgres only with `--replace-team-data` (R4). The sample rows
+have no `created_by` or `updated_by`: nobody added them (R88).
 
 Everything comes from a fixed random seed, so names and amounts are the same every run;
 dates are relative to today so the dashboard always looks current.
@@ -6,13 +8,15 @@ dates are relative to today so the dashboard always looks current.
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import random
 import re
+import sys
 from collections import defaultdict
 
 from faker import Faker
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, func, insert, select
 
 from . import config, db
 from .constants import STAGE_IDS, STAGE_LABEL, STAGE_PROBABILITY, STATUS_LABEL
@@ -526,19 +530,58 @@ def _history(rng: random.Random, stage: str, close: dt.date, today: dt.date) -> 
     return [(s, dt.datetime.combine(t, dt.time(9 + i % 8, 30))) for i, (s, t) in enumerate(zip(path, times))]
 
 
-def main() -> None:
-    path = config.db_path()
-    engine = db.make_engine(path)
-    db.reset_tables(engine)
-    with engine.begin() as conn:
-        counts = seed(conn)
-    engine.dispose()
+REFUSAL = (
+    "npm run seed would delete every record the whole team has in the Postgres database and load the "
+    "sample data in its place. Nothing was changed. To do it anyway, run: npm run seed -- --replace-team-data"
+)
+
+
+def reload(conn: Connection) -> dict[str, int]:
+    """Drop every table, recreate them through the migrations, and load the sample data."""
+    from . import migrations
+
+    db.metadata.drop_all(conn)
+    db.version_table().drop(conn, checkfirst=True)
+    migrations.upgrade(conn)
+    counts = seed(conn)
+    if db.is_postgres(conn):
+        _move_id_counters(conn)
+    return counts
+
+
+def _move_id_counters(conn: Connection) -> None:
+    """The sample data sets its own ids, so Postgres's counters are moved past them (spec §3)."""
+    for table in db.RECORD_TABLES:
+        counter = func.pg_get_serial_sequence(f"{db.SCHEMA}.{table.name}", "id")
+        top = select(func.max(table.c.id)).scalar_subquery()
+        conn.execute(select(func.setval(counter, func.coalesce(top, 1), top.isnot(None))))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """`argv` is the command's own arguments; none when called from code (so pytest's never reach it)."""
+    parser = argparse.ArgumentParser(prog="npm run seed", description="Replace all data with the sample data.")
+    parser.add_argument(
+        "--replace-team-data", action="store_true", help="allow it on Postgres, where it deletes the team's records"
+    )
+    args = parser.parse_args(argv or [])
+    url = config.database_url()
+    if url is not None and not args.replace_team_data:
+        # R4: refuse before connecting, so nothing can change.
+        print(REFUSAL, file=sys.stderr)
+        raise SystemExit(1)
+    where = "the team's Postgres database" if url else str(config.sqlite_path())
+    engine = db.make_engine(url or db.sqlite_url(config.sqlite_path()))
+    try:
+        with db.schema_change(engine) as conn:
+            counts = reload(conn)
+    finally:
+        engine.dispose()
     print(
         f"Loaded {counts['organizations']} organizations, {counts['contacts']} contacts, "
         f"{counts['deals']} deals, {counts['activities']} activities "
-        f"(plus {counts['system_entries']} stage and status entries) into {path}."
+        f"(plus {counts['system_entries']} stage and status entries) into {where}."
     )
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

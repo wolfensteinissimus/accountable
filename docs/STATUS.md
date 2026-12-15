@@ -64,6 +64,12 @@ The MVP in `docs/spec.md` is complete.
 - The spec split by area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The wording, requirement numbers and section numbers are unchanged. `AGENTS.md` and `docs/review.md` say how to read, update and review the area files.
 - The spec describes the product with this change, ahead of the build: new area files `sign-in.md`, `search.md` and `deployment.md`, and the others updated. None of it is built yet.
 - `docs/changes/multi-user/plan.md`: the files grouped into ten parts that don't share a file, the four new dependencies and why each is needed, a Phase 0 for the shared ground and then three phases (sign-in and the database, search, the user menu), the risks, and the unit, end-to-end and by-hand proof.
+- Built by a team of agents, one per part of the plan, each editing only its own files:
+  - Phase 0, the shared ground: Alembic, psycopg, PyJWT and supabase-js installed; the settings in `config.py` (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ACCOUNTABLE_TIMEZONE`, `ACCOUNTABLE_DB`); `scripts/env.mjs`, which loads `.env` for `dev`, `seed`, `build` and `start` and strips the real settings from every test command; `.env.example`; a stand-in for Supabase Auth in `e2e/auth-standin.ts`; test tokens signed with a key made for each run.
+  - Phase 1, sign-in and the database: migrations for SQLite and Postgres (an MVP-era SQLite file keeps its data), startup that migrates and seeds an empty database under a lock, `npm run seed` refusing on Postgres without `--replace-team-data`; who added and last changed every record and activity, shown on detail pages, timelines and recent activity; every `/api` route refusing a missing or bad token; `GET /api/me`; the sign-in screen, the session and the token on every request; FastAPI serving the built frontend; `npm run dev:local`, `build` and `start`; `render.yaml`. Light-mode baselines retaken for the dashboard and the deal page and checked by eye (Mac only so far). `npm run check` passes: 293 backend and 225 frontend unit tests, 56 end-to-end tests. Not yet checked by hand against a real Supabase project.
+  - Phase 2, search: `GET /api/search`, which matches names in Python with `casefold()` so SQLite and Postgres agree; the search box in a new top bar on every page (cmdk in a Radix Popover), with groups, "See all in …", keyboard use and the result count announced. All five light-mode baselines retaken for the top bar and checked by eye (Mac only so far). `npm run check` passes: 308 backend and 249 frontend unit tests, 63 end-to-end tests.
+  - Phase 3, the user menu: the initials button at the right of the top bar with the name and email, the theme (Light, Dark or System, System by default and following the device; a saved `light` or `dark` is kept) and "Sign out", which signs every open tab out; the rail's toggle and `e2e/dark-mode.spec.ts` replaced by the menu and `e2e/theme.spec.ts`. The screenshots mask the button, as its initials depend on who is signed in. All five Mac light-mode baselines retaken and checked by eye. `npm run check` passes: 308 backend and 257 frontend unit tests, 74 end-to-end tests (the sign-in screen test now runs once per address).
+  - Still to do: the checks in `docs/changes/multi-user/by-hand.md` against a real Supabase project (sign-in, migrating and seeding on Postgres, the built app with `npm start`), the Render deploy, and the Linux light-mode baselines, which are out of date until CI retakes them after a push and need the same check by eye.
 
 ## How to run it
 
@@ -72,20 +78,24 @@ Needs Node 20+, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-
 ```bash
 npm install        # frontend and test tooling
 uv sync            # Python 3.12 and the backend
+cp .env.example .env   # then fill in the settings from your Supabase project (see below)
 npm run dev        # API on http://127.0.0.1:8000, app on http://127.0.0.1:5173
+npm run dev:local  # the same app without Supabase: a fresh SQLite database and a stand-in for sign-in; prints the email and password to use
 ```
 
-The first start creates `backend/data/accountable.db` and loads the sample data. Changes are kept between restarts.
+With `DATABASE_URL` set, `npm run dev` works on the team's data in Supabase; without it, on the SQLite file `backend/data/accountable.db`. A first start on an empty database loads the sample data. `npm run build` then `npm start` runs the built app the way Render does, at http://127.0.0.1:8000.
+
+Setting up Supabase: in the project's Connect panel copy the **session pooler** string (port 5432) into `DATABASE_URL`; the project URL into `SUPABASE_URL`; the publishable key into `SUPABASE_PUBLISHABLE_KEY`. In Authentication, turn off new sign-ups and anonymous sign-ins, then add each person by email and password. Supabase pauses a free project after a week of little use; resume it from its dashboard.
 
 ```bash
-npm run seed       # wipe the database and load the sample data again
+npm run seed       # load the sample data again: straight away on SQLite; on Postgres only with -- --replace-team-data
 npm test           # backend (pytest), frontend (Vitest), then end to end (Playwright in Chrome), with unit coverage ≥ 80%
 npm run check      # every check: formatting, linting, complexity, types, secrets, then npm test
 npm run check:quick  # the same without the end-to-end tests
 npm run format     # fix the formatting
 ```
 
-The end-to-end tests start their own servers on ports 8100 and 5180 with a separate database in `e2e/.data/`, so they don't touch your data.
+The end-to-end tests start their own servers on ports 8100, 5180 and 8120 (the stand-in for sign-in) with a separate database in `e2e/.data/`, and never read `.env`, so they don't touch your data or Supabase.
 
 ## Manual check (success criterion 8)
 

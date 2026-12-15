@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { useContact } from '../api/hooks'
+import { AddedBy } from '../components/AddedBy'
 import { StatusBadge } from '../components/Badge'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
@@ -67,6 +68,7 @@ export function ContactPage() {
               <dt>Phone</dt>
               <dd className="num">{c.phone ?? '—'}</dd>
             </dl>
+            <AddedBy record={c} />
           </section>
           <section className="panel" aria-labelledby="contact-deals">
             <div className="panel-head">

@@ -1,0 +1,74 @@
+/* The user menu (sign-in.md §5.5): the initials button at the top bar's right end, and its panel. */
+.user-menu-button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--primary);
+  color: var(--on-fill);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* 240 px, aligned to the button's right edge. Groups are set apart by spacing, not lines. */
+.user-menu {
+  width: 240px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.user-menu-who {
+  padding: 8px 10px 0;
+  min-width: 0;
+}
+.user-menu-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-menu-email {
+  font-size: 13px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-menu-label {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  outline: 0;
+}
+.user-menu-item[data-highlighted] {
+  background: var(--ink-faint);
+}
+.user-menu-check {
+  margin-left: auto;
+  display: flex;
+  color: var(--primary-text);
+}

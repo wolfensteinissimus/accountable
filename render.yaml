@@ -1,0 +1,27 @@
+# Render Blueprint (deployment.md §9): one free web service that serves the API and the built
+# frontend from one origin (R100). The three secrets are entered in Render's dashboard (R101).
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # Render adds uv because the repo has a uv.lock; its Python image also has Node.
+    buildCommand: uv sync --frozen && npm ci && npm run build
+    startCommand: npm start
+    # The frontend's front page, served to anyone; no API route is opened for it.
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: NODE_VERSION
+        value: '26'
+      # The team's time zone, which decides "today". Render's servers run in UTC.
+      - key: ACCOUNTABLE_TIMEZONE
+        value: Europe/London
+      # Supabase's session pooler string (port 5432).
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

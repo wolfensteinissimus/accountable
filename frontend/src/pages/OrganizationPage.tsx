@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { useOrganization } from '../api/hooks'
+import { AddedBy } from '../components/AddedBy'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { TimelinePanel } from '../components/TimelinePanel'
@@ -66,6 +67,7 @@ export function OrganizationPage() {
               <dt>Notes</dt>
               <dd>{o.notes || '—'}</dd>
             </dl>
+            <AddedBy record={o} />
           </section>
           <section className="panel" aria-labelledby="org-contacts">
             <div className="panel-head">

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { apiGet, uniq } from './helpers'
+import { apiGet, apiPost, uniq } from './helpers'
 
 interface Deal {
   id: number
@@ -41,9 +41,7 @@ test('the figures match the data (success criterion 6)', async ({ page }) => {
 })
 
 test('winning a deal shows on the dashboard straight away (R67)', async ({ page }) => {
-  const res = await page.request.post('/api/deals', {
-    data: { name: uniq('Dash Win'), value: 12345, stage: 'negotiation' },
-  })
+  const res = await apiPost(page, '/deals', { name: uniq('Dash Win'), value: 12345, stage: 'negotiation' })
   const deal = (await res.json()) as Deal
   await page.goto('/')
   await expect(page.getByTestId('kpi-won-month')).toBeVisible()
@@ -68,9 +66,7 @@ test('a follow-up added on a contact shows under Coming up until it is done (R65
   const t = new Date(`${today}T12:00:00`)
   t.setDate(t.getDate() + 1)
   const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
-  await page.request.post('/api/activities', {
-    data: { type: 'call', description: text, contact_id: c.id, follow_up_date: iso },
-  })
+  await apiPost(page, '/activities', { type: 'call', description: text, contact_id: c.id, follow_up_date: iso })
 
   await page.goto('/')
   const coming = page.getByRole('group', { name: 'Coming up' })

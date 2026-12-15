@@ -12,6 +12,7 @@ const steps = [
   ['tsc (frontend)', 'npm run typecheck -w frontend'],
   ['ty (backend)', 'uv run ty check'],
   ['gitleaks (secrets)', 'node scripts/check-secrets.mjs'],
+  ['Script tests', 'node --test scripts/env.test.mjs'],
   ['Backend unit tests, coverage ≥ 80%', 'npm run test:backend'],
   ['Frontend unit tests, coverage ≥ 80%', 'npm run test:frontend'],
   ...(quick

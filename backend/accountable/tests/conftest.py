@@ -1,10 +1,13 @@
 import datetime as dt
+import shutil
 
 import pytest
 from fastapi.testclient import TestClient
 
-from accountable import config, db
+from accountable import auth, config, db, migrations
 from accountable.main import create_app
+
+from . import tokens
 
 TODAY = dt.date(2026, 6, 15)
 
@@ -17,6 +20,20 @@ def _frozen_today():
     config.freeze(None)
 
 
+@pytest.fixture(autouse=True)
+def keys(monkeypatch):
+    """Sign-in points at 127.0.0.1, and the backend takes its keys from memory, never over HTTP.
+
+    The key pair is made once per run (tokens.py); the key source is fresh for each test, so its
+    count of fetches and its refetch cooldown start again.
+    """
+    monkeypatch.setenv("SUPABASE_URL", tokens.SUPABASE_URL)
+    source = tokens.MemoryKeys()
+    auth.use_keys(source)
+    yield source
+    auth.use_keys(None)
+
+
 @pytest.fixture
 def db_file(tmp_path, monkeypatch):
     path = tmp_path / "test.db"
@@ -24,14 +41,38 @@ def db_file(tmp_path, monkeypatch):
     return path
 
 
-@pytest.fixture
-def client(db_file):
-    """A client on an empty database: the tables exist, so startup doesn't seed."""
-    engine = db.make_engine(db_file)
-    db.create_tables(engine)
+@pytest.fixture(scope="session")
+def template_db(tmp_path_factory):
+    """An empty database at the latest migration, made once per run and copied for each test.
+
+    Running the migrations for every test would make each one too slow (plan, Risks: quick tests).
+    """
+    path = tmp_path_factory.mktemp("template") / "template.db"
+    engine = db.make_engine(db.sqlite_url(path))
+    with engine.begin() as conn:
+        migrations.upgrade(conn)
     engine.dispose()
-    with TestClient(create_app()) as c:
+    return path
+
+
+@pytest.fixture
+def migrated_db(db_file, template_db):
+    """The test's database file, migrated and empty."""
+    shutil.copyfile(template_db, db_file)
+    return db_file
+
+
+@pytest.fixture
+def client(migrated_db):
+    """A client on an empty database, signed in as Alex: the tables exist, so startup doesn't seed."""
+    with TestClient(create_app(), headers=tokens.bearer(tokens.valid(tokens.ALEX))) as c:
         yield c
+
+
+@pytest.fixture
+def anon_client(client):
+    """A client on the same app and database that sends no token."""
+    return TestClient(client.app)
 
 
 @pytest.fixture
@@ -44,6 +85,10 @@ class Api:
 
     def __init__(self, client):
         self.c = client
+
+    def as_person(self, email):
+        """The same helpers, signed in as someone else, on the same app and database."""
+        return Api(TestClient(self.c.app, headers=tokens.bearer(tokens.valid(email))))
 
     def ok(self, resp, status=200):
         assert resp.status_code == status, resp.text

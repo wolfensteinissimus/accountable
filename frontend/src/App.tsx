@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import { Rail } from './components/Rail'
+import { TopBar } from './components/TopBar'
 import { Dashboard } from './pages/Dashboard'
 import { Pipeline } from './pages/Pipeline'
 import { Deals } from './pages/Deals'
@@ -24,6 +25,7 @@ export function App() {
     <div className="app">
       <Rail />
       <main className="main">
+        <TopBar />
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/pipeline" element={<Pipeline />} />

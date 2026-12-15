@@ -8,17 +8,23 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from accountable import db
+from accountable import db, migrations
 from accountable.constants import STAGE_IDS, STAGE_LABEL, STAGE_PROBABILITY
 from accountable.seed import seed
 
 TODAY = dt.date(2026, 6, 15)
 
 
+def migrated(path):
+    engine = db.make_engine(db.sqlite_url(path))
+    with engine.begin() as conn:
+        migrations.upgrade(conn)
+    return engine
+
+
 @pytest.fixture
 def data(tmp_path):
-    engine = db.make_engine(tmp_path / "seed.db")
-    db.create_tables(engine)
+    engine = migrated(tmp_path / "seed.db")
     with engine.begin() as conn:
         counts = seed(conn, TODAY)
     with engine.connect() as conn:
@@ -134,8 +140,7 @@ def test_board_positions_are_dense(data):
 
 
 def test_the_same_every_time(data, tmp_path):
-    engine = db.make_engine(tmp_path / "again.db")
-    db.create_tables(engine)
+    engine = migrated(tmp_path / "again.db")
     with engine.begin() as conn:
         seed(conn, TODAY)
     with engine.connect() as conn:
@@ -149,3 +154,9 @@ def test_seed_command_prints_its_summary(tmp_path):
         [sys.executable, "-m", "accountable.seed"], env=env, capture_output=True, text=True, check=True
     )
     assert out.stdout.startswith("Loaded 50 organizations, 150 contacts, 100 deals, 400 activities")
+
+
+def test_nobody_added_the_sample_data(data):
+    """R88: sample rows have no created_by or updated_by, which shows as "Sample data"."""
+    for name in ("orgs", "contacts", "deals", "activities"):
+        assert {(r["created_by"], r["updated_by"]) for r in data[name]} == {(None, None)}

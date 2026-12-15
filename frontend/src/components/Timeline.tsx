@@ -8,6 +8,7 @@ import type { Activity } from '../api/types'
 import { formatDate, formatShortDate, formatTime, isoDate } from '../lib/format'
 import { ACTIVITY_COLORS, ACTIVITY_LABELS } from '../lib/stages'
 import { ActivityFormDialog } from './ActivityForm'
+import { byLine } from './AddedBy'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EmptyState } from './EmptyState'
 
@@ -143,6 +144,8 @@ function EntryMeta({ entry: a, show }: { entry: Activity; show: Props['show'] })
           <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>
         </>
       )}
+      {' · '}
+      <span>{byLine(a.created_by)}</span>
     </div>
   )
 }

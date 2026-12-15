@@ -128,13 +128,6 @@ p {
   background: var(--primary-tint);
   color: var(--primary);
 }
-/* The light/dark switch: a rail item at the foot of the rail (§5.3) */
-.mode-toggle {
-  margin-top: auto;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
 .main {
   padding: 32px 40px 48px;
   max-width: 1360px;
@@ -142,6 +135,27 @@ p {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+/* Top bar: a 40 px row on the page background, no fill or line; scrolls with the page. The
+   main column's 24 px gap puts the page header below it (§5.3). The search box keeps its own
+   width and shrinks when the row is narrower. */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 40px;
+  min-width: 0;
+}
+.top-bar-search {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.top-bar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 
 /* Page header */
@@ -686,9 +700,6 @@ dl.fields dd {
   .rail-link {
     width: auto;
     padding: 8px 10px;
-  }
-  .mode-toggle {
-    margin: 0 0 0 auto;
   }
   .main {
     padding: 20px 16px;

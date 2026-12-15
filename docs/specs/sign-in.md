@@ -33,7 +33,7 @@ See also: `architecture.md` (§1) for the settings; `shell.md` for the theme (R7
   - Sample data was added by nobody, and shows "Sample data" in place of a name. So does anything already in a local database from before sign-in existed.
   - Someone removed from Supabase keeps their name on their records.
 - **R89** Who added a record is shown:
-  - on an organization's, contact's or deal's page, in the details panel: "Added by Priya Shah, 12 Mar 2026", and "Last changed by Tom Reed, 14 Mar 2026" once it has been changed;
+  - on an organization's, contact's or deal's page, in the details panel: "Added by Priya Shah, 12 Mar 2026", and "Last changed by Tom Reed, 14 Mar 2026" once it has been changed: that is, saved later than it was added, or saved by someone other than the person who added it. A sample record shows "Sample data, 12 Mar 2026" instead of the "Added by" line;
   - on every timeline entry, and in the dashboard's recent activity.
 
   The record tables and the board's cards don't show it.

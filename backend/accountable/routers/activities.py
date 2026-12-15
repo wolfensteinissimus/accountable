@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection, delete, insert, update
 
 from .. import config, repo, rules
+from ..auth import CurrentPerson
 from ..db import Conn, activities
 from ..schemas import ActivityIn, DoneIn
 
@@ -40,9 +41,8 @@ def _user_entry(conn: Connection, activity_id: int) -> dict:
 
 
 @router.post("", status_code=201)
-def create_activity(body: ActivityIn, conn: Conn) -> dict:
+def create_activity(body: ActivityIn, conn: Conn, me: CurrentPerson) -> dict:
     contact_id, deal_id = _links(conn, body)
-    stamp = rules.now_iso()
     new_id = conn.execute(
         insert(activities)
         .values(
@@ -53,8 +53,7 @@ def create_activity(body: ActivityIn, conn: Conn) -> dict:
             deal_id=deal_id,
             follow_up_date=body.follow_up_date.isoformat() if body.follow_up_date else None,
             done=body.done,
-            created_at=stamp,
-            updated_at=stamp,
+            **rules.stamps(me.id),
         )
         .returning(activities.c.id)
     ).scalar_one()
@@ -62,7 +61,7 @@ def create_activity(body: ActivityIn, conn: Conn) -> dict:
 
 
 @router.put("/{activity_id}")
-def update_activity(activity_id: int, body: ActivityIn, conn: Conn) -> dict:
+def update_activity(activity_id: int, body: ActivityIn, conn: Conn, me: CurrentPerson) -> dict:
     """Edits the entry's own fields; its links stay as they were."""
     _user_entry(conn, activity_id)
     conn.execute(
@@ -74,22 +73,22 @@ def update_activity(activity_id: int, body: ActivityIn, conn: Conn) -> dict:
             occurred_at=_local(body.occurred_at),
             follow_up_date=body.follow_up_date.isoformat() if body.follow_up_date else None,
             done=body.done,
-            updated_at=rules.now_iso(),
+            **rules.changed(me.id),
         )
     )
     return repo.get_activity(conn, activity_id)
 
 
 @router.patch("/{activity_id}/done")
-def set_done(activity_id: int, body: DoneIn, conn: Conn) -> dict:
+def set_done(activity_id: int, body: DoneIn, conn: Conn, me: CurrentPerson) -> dict:
     _user_entry(conn, activity_id)
     conn.execute(
-        update(activities).where(activities.c.id == activity_id).values(done=body.done, updated_at=rules.now_iso())
+        update(activities).where(activities.c.id == activity_id).values(done=body.done, **rules.changed(me.id))
     )
     return repo.get_activity(conn, activity_id)
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, conn: Conn) -> None:
+def delete_activity(activity_id: int, conn: Conn, me: CurrentPerson) -> None:
     _user_entry(conn, activity_id)
     conn.execute(delete(activities).where(activities.c.id == activity_id))

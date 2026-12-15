@@ -1,0 +1,13 @@
+/* R89: who added a record, at the foot of a details panel. Quiet: small, muted, dates in mono. */
+.added-by {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.added-by .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,46 @@
+/* The sign-in screen (sign-in.md §5.5): one 400 px panel centered on the page background. */
+.sign-in {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.sign-in-panel {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sign-in-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--on-fill);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sign-in-error {
+  color: var(--alert-text);
+  font-weight: 500;
+}
+.sign-in-error:empty {
+  /* Stays in the page, so screen readers announce a message when one appears, but takes no room. */
+  margin-top: -16px;
+}
+.sign-in-submit {
+  width: 100%;
+  justify-content: center;
+}
+.sign-in-panel p {
+  margin: 0;
+}

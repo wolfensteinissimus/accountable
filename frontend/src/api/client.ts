@@ -19,12 +19,31 @@ export class ApiError extends Error {
   }
 }
 
+/** How requests are signed in: set by the session (auth/session.tsx), so this module knows nothing of Supabase. */
+export interface RequestAuth {
+  /** The current access token, renewed first if it has expired. */
+  token: () => Promise<string | null>
+  /** Called when the API answers 401: the session has ended (R84). */
+  onUnauthorized: () => void
+}
+
+let auth: RequestAuth | null = null
+
+export function setRequestAuth(next: RequestAuth | null) {
+  auth = next
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = await auth?.token()
+  if (token) headers.Authorization = `Bearer ${token}`
   const res = await fetch(`/api${path}`, {
     method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+  if (res.status === 401) auth?.onUnauthorized()
   if (res.status === 204) return undefined as T
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data?.detail ?? data)

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { apiGet, save, uniq } from './helpers'
+import { apiGet, apiPost, save, uniq } from './helpers'
 import { E2E_NOON } from './today'
 
 interface Contact {
@@ -14,17 +14,15 @@ async function newContactWithDeal(page: Page, status: 'lead' | 'qualified') {
   const orgs = await apiGet<{ id: number; name: string }[]>(page, '/organizations')
   const org = orgs[0]
   const contact = await (
-    await page.request.post('/api/contacts', { data: { name: uniq('Tess Timeline'), status, organization_id: org.id } })
+    await apiPost(page, '/contacts', { name: uniq('Tess Timeline'), status, organization_id: org.id })
   ).json()
   const deal = await (
-    await page.request.post('/api/deals', {
-      data: {
-        name: uniq('Timeline Deal'),
-        value: 12000,
-        contact_id: contact.id,
-        organization_id: org.id,
-        stage: 'negotiation',
-      },
+    await apiPost(page, '/deals', {
+      name: uniq('Timeline Deal'),
+      value: 12000,
+      contact_id: contact.id,
+      organization_id: org.id,
+      stage: 'negotiation',
     })
   ).json()
   return { org, contact, deal }
