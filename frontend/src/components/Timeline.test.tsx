@@ -1,25 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Activity } from '../api/types'
+import { activity } from '../test/fixtures'
 import { mockApi, renderWithApp } from '../test/render'
 import { Timeline } from './Timeline'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const entry = (over: Partial<Activity> & { id: number }): Activity => ({
-  type: 'call',
-  description: `Entry ${over.id}`,
-  occurred_at: '2026-03-10T14:30:00',
-  contact_id: 1,
-  contact_name: 'Priya Shah',
-  deal_id: 2,
-  deal_name: 'Scanners',
-  follow_up_date: null,
-  done: false,
-  system: false,
-  ...over,
-})
+const entry = activity
 
 describe('Timeline', () => {
   it('shows entries in the order given, with date, time and links (R52)', () => {
@@ -34,6 +22,24 @@ describe('Timeline', () => {
     expect(within(items[0]).getByText(/10 Mar 2026 · 14:30/)).toBeInTheDocument()
     expect(within(items[0]).getByRole('link', { name: 'Scanners' })).toHaveAttribute('href', '/deals/2')
     expect(within(items[0]).queryByRole('link', { name: 'Priya Shah' })).toBeNull()
+  })
+
+  it('says who added each entry, and "Sample data" for sample entries (R89)', () => {
+    renderWithApp(
+      <Timeline
+        entries={[
+          entry({ id: 1, created_by: 'Tom Reed', updated_by: 'Tom Reed' }),
+          entry({ id: 2, type: 'stage_change', system: true, description: 'Moved to Won' }),
+          entry({ id: 3, created_by: 'Sample data', updated_by: 'Sample data' }),
+        ]}
+        show={{}}
+      />,
+    )
+    const [tom, system, sample] = screen.getAllByRole('listitem')
+    expect(within(tom).getByText('by Tom Reed')).toBeInTheDocument()
+    expect(within(system).getByText('by Alex Rivera')).toBeInTheDocument()
+    expect(within(sample).getByText('Sample data')).toBeInTheDocument()
+    expect(within(sample).queryByText(/^by /)).toBeNull()
   })
 
   it('has no edit or delete on system entries (R53)', () => {

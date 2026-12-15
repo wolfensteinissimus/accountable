@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { api, ApiError } from '../api/client'
 import { useChange, useDeal } from '../api/hooks'
 import type { Deal } from '../api/types'
+import { AddedBy } from '../components/AddedBy'
 import { StageBadge } from '../components/Badge'
 import { CloseDate } from '../components/LateMarker'
 import { Money } from '../components/Money'
@@ -106,6 +107,7 @@ export function DealPage() {
               <CloseDate date={d.close_date} late={d.is_late} />
             </dd>
           </dl>
+          <AddedBy record={d} />
         </section>
         <TimelinePanel kind="deals" id={d.id} canLog={true} />
       </div>

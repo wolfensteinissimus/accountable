@@ -41,3 +41,11 @@ def test_detail_has_contacts_and_deals(api, client):
     api.deal(organization_id=org["id"])
     detail = api.ok(client.get(f"/api/organizations/{org['id']}"))
     assert len(detail["contacts"]) == 1 and len(detail["deals"]) == 1
+
+
+def test_listed_by_name_ignoring_case(api, client):
+    """Spec §3: put in order in Python, so SQLite and Postgres agree."""
+    for name in ("delta Partners", "Élan Freight", "acme", "Beta Labs", "ACME"):
+        api.org(name=name)
+    names = [o["name"] for o in api.ok(client.get("/api/organizations"))]
+    assert names == ["acme", "ACME", "Beta Labs", "delta Partners", "Élan Freight"]

@@ -53,3 +53,10 @@ def test_a_new_deal_goes_to_the_top_of_its_column(api, client):
 
 def test_a_won_deal_closed_without_a_date_closes_today(api):
     assert api.deal(stage="won")["close_date"] == "2026-06-15"
+
+
+def test_a_billion_dollar_deal(api, client):
+    """value_cents is a 64-bit integer: Postgres's ordinary integer stops at about $21 million in cents."""
+    d = api.deal(value=1_000_000_000)
+    assert api.ok(client.get(f"/api/deals/{d['id']}"))["value"] == 1_000_000_000
+    assert api.put_deal(d, value=999_999_999.99)["value"] == 999_999_999.99

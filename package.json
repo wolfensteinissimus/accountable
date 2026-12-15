@@ -1,19 +1,22 @@
 {
   "name": "accountable",
   "private": true,
-  "description": "Accountable: a sales CRM for one person, running locally",
+  "description": "Accountable: a sales CRM that a small team shares on the web",
   "workspaces": [
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail -n api,web -c cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev": "node scripts/env.mjs --need SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY concurrently --kill-others-on-fail -n api,web -c cyan,green npm:dev:backend npm:dev:frontend",
+    "dev:local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dev-local.mjs",
     "dev:backend": "uv run uvicorn accountable.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend",
     "dev:frontend": "npm run dev -w frontend",
-    "seed": "uv run python -m accountable.seed",
+    "build": "node scripts/env.mjs --need SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY npm run build -w frontend",
+    "start": "node scripts/env.mjs --need DATABASE_URL,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY uv run python -m accountable.main",
+    "seed": "node scripts/env.mjs uv run python -m accountable.seed",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
-    "test:backend": "uv run pytest --cov",
-    "test:frontend": "npm run test -w frontend",
-    "test:e2e": "playwright test",
+    "test:backend": "node scripts/env.mjs --clean uv run pytest --cov",
+    "test:frontend": "node scripts/env.mjs --clean npm run test -w frontend",
+    "test:e2e": "node scripts/env.mjs --clean playwright test",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick",
     "format": "prettier --write frontend e2e scripts playwright.config.ts eslint.config.mjs && uv run ruff format backend && uv run ruff check --select I --fix backend",

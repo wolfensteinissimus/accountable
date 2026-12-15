@@ -20,6 +20,8 @@ const task = (id: number, follow_up_date: string, description: string): Activity
   follow_up_date,
   done: false,
   system: false,
+  created_by: 'Priya Shah',
+  updated_by: 'Priya Shah',
 })
 
 const data: DashboardData = {
@@ -59,7 +61,10 @@ const data: DashboardData = {
   })),
   overdue: [task(1, '2026-06-12', 'Chase the contract')],
   upcoming: [task(2, '2026-06-15', 'Call about budget'), task(3, '2026-06-18', 'Send the quote')],
-  recent: [{ ...task(5, '', 'Moved from New to Qualified'), type: 'stage_change', system: true, follow_up_date: null }],
+  recent: [
+    { ...task(5, '', 'Moved from New to Qualified'), type: 'stage_change', system: true, follow_up_date: null },
+    { ...task(6, '', 'Kick-off call'), follow_up_date: null, created_by: 'Sample data', updated_by: 'Sample data' },
+  ],
 }
 
 function setup() {
@@ -164,11 +169,14 @@ describe('Dashboard', () => {
     ])
   })
 
-  it('shows recent activity with links (R66)', async () => {
+  it('shows recent activity with links and who added each (R66, R89)', async () => {
     setup()
     renderWithApp(<Dashboard />)
     const recent = await screen.findByRole('region', { name: 'Recent activity' })
-    expect(within(recent).getByText('Moved from New to Qualified')).toBeInTheDocument()
-    expect(within(recent).getByRole('link', { name: 'Scanners' })).toBeInTheDocument()
+    const [moved, kickOff] = within(recent).getAllByRole('listitem')
+    expect(within(moved).getByText('Moved from New to Qualified')).toBeInTheDocument()
+    expect(within(moved).getByRole('link', { name: 'Scanners' })).toBeInTheDocument()
+    expect(within(moved).getByText('by Priya Shah')).toBeInTheDocument()
+    expect(within(kickOff).getByText('Sample data')).toBeInTheDocument()
   })
 })

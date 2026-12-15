@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-import { apiGet, row, search, uniq } from './helpers'
+import { apiGet, apiPost, row, search, uniq } from './helpers'
 import { E2E_TODAY } from './today'
 
 interface Deal {
@@ -17,7 +17,7 @@ const card = (page: Page, name: string) => page.locator('.deal-card', { hasText:
 const count = async (col: Locator) => Number(await col.getByTestId('column-count').textContent())
 
 async function newDeal(page: Page, stage: string, name = uniq('Board Deal'), value = 10000) {
-  const res = await page.request.post('/api/deals', { data: { name, value, stage } })
+  const res = await apiPost(page, '/deals', { name, value, stage })
   expect(res.ok()).toBeTruthy()
   return (await res.json()) as Deal
 }

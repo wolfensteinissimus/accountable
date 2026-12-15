@@ -1,14 +1,20 @@
-"""Reads: list and detail queries, shaped for the API. Money leaves here in dollars."""
+"""Reads: list and detail queries, shaped for the API. Money leaves here in dollars.
+
+Each record and activity carries `created_by` and `updated_by` as names ready to show (R88), from
+one left join on `people` each. Lists ordered by name are sorted here in Python, ignoring case,
+because SQLite and Postgres sort text differently (spec §3).
+"""
 
 from __future__ import annotations
 
 from fastapi import HTTPException
-from sqlalchemy import Connection, Row, and_, case, func, or_, select
+from sqlalchemy import Connection, Row, Select, Table, and_, case, func, or_, select
 
 from . import config
 from .constants import OPEN_STAGES, STAGE_IDS, SYSTEM_TYPE_IDS
-from .db import activities, contacts, deals, organizations
+from .db import WHO, activities, contacts, deals, organizations, people
 from .money import to_dollars
+from .people import display_name
 
 org_name = organizations.c.name.label("organization_name")
 contact_name = contacts.c.name.label("contact_name")
@@ -18,17 +24,37 @@ def not_found(what: str) -> HTTPException:
     return HTTPException(status_code=404, detail=f"{what} not found")
 
 
+def with_who(q: Select, table: Table) -> Select:
+    """Adds the emails of who added and last changed each row of `table`, as `<field>_email`."""
+    for field in WHO:
+        person = people.alias(f"{table.name}_{field}")
+        q = q.add_columns(person.c.email.label(f"{field}_email")).join_from(
+            table, person, table.c[field] == person.c.id, isouter=True
+        )
+    return q
+
+
+def who(m) -> dict:
+    """`created_by` and `updated_by` as names; "Sample data" where there's nobody."""
+    return {field: display_name(m[f"{field}_email"]) for field in WHO}
+
+
+def by_name(rows: list[dict]) -> list[dict]:
+    return sorted(rows, key=lambda r: (r["name"].casefold(), r["id"]))
+
+
 def is_late(stage: str, close_date: str | None) -> bool:
     """R35: open, with a close date before today."""
     return stage in OPEN_STAGES and close_date is not None and close_date < config.today().isoformat()
 
 
 def _deal_select():
-    return select(deals, org_name, contact_name).select_from(
+    q = select(deals, org_name, contact_name).select_from(
         deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
             contacts, deals.c.contact_id == contacts.c.id
         )
     )
+    return with_who(q, deals)
 
 
 def deal_out(r: Row) -> dict:
@@ -50,6 +76,7 @@ def deal_out(r: Row) -> dict:
         "is_late": is_late(m["stage"], m["close_date"]),
         "created_at": m["created_at"],
         "updated_at": m["updated_at"],
+        **who(m),
     }
 
 
@@ -80,7 +107,8 @@ def deal_row(conn: Connection, deal_id: int) -> dict:
 
 def _org_out(r: Row) -> dict:
     m = r._mapping
-    return {k: m[k] for k in ("id", "name", "website", "industry", "notes", "created_at", "updated_at")}
+    keys = ("id", "name", "website", "industry", "notes", "created_at", "updated_at")
+    return {**{k: m[k] for k in keys}, **who(m)}
 
 
 def list_organizations(conn: Connection) -> list[dict]:
@@ -98,20 +126,17 @@ def list_organizations(conn: Connection) -> list[dict]:
         .group_by(deals.c.organization_id)
         .subquery()
     )
-    q = (
-        select(
-            organizations,
-            contact_counts.c.n.label("contact_count"),
-            deal_counts.c.n.label("deal_count"),
-            deal_counts.c.open_cents,
+    q = select(
+        organizations,
+        contact_counts.c.n.label("contact_count"),
+        deal_counts.c.n.label("deal_count"),
+        deal_counts.c.open_cents,
+    ).select_from(
+        organizations.outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id).outerjoin(
+            deal_counts, deal_counts.c.oid == organizations.c.id
         )
-        .select_from(
-            organizations.outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id).outerjoin(
-                deal_counts, deal_counts.c.oid == organizations.c.id
-            )
-        )
-        .order_by(organizations.c.name)
     )
+    q = with_who(q, organizations)
     out = []
     for r in conn.execute(q):
         o = _org_out(r)
@@ -119,11 +144,11 @@ def list_organizations(conn: Connection) -> list[dict]:
         o["deal_count"] = r.deal_count or 0
         o["open_value"] = to_dollars(r.open_cents)
         out.append(o)
-    return out
+    return by_name(out)
 
 
 def get_organization(conn: Connection, org_id: int) -> dict:
-    r = conn.execute(select(organizations).where(organizations.c.id == org_id)).first()
+    r = conn.execute(with_who(select(organizations), organizations).where(organizations.c.id == org_id)).first()
     if r is None:
         raise not_found("Organization")
     o = _org_out(r)
@@ -140,9 +165,10 @@ def organization_exists(conn: Connection, org_id: int) -> bool:
 
 
 def _contact_select():
-    return select(contacts, org_name).select_from(
+    q = select(contacts, org_name).select_from(
         contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
     )
+    return with_who(q, contacts)
 
 
 def _contact_out(r: Row) -> dict:
@@ -159,14 +185,14 @@ def _contact_out(r: Row) -> dict:
         "created_at",
         "updated_at",
     )
-    return {k: m[k] for k in keys}
+    return {**{k: m[k] for k in keys}, **who(m)}
 
 
 def list_contacts(conn: Connection, *where) -> list[dict]:
-    q = _contact_select().order_by(contacts.c.name)
+    q = _contact_select()
     if where:
         q = q.where(*where)
-    return [_contact_out(r) for r in conn.execute(q)]
+    return by_name([_contact_out(r) for r in conn.execute(q)])
 
 
 def get_contact(conn: Connection, contact_id: int) -> dict:
@@ -200,11 +226,12 @@ def field_error(field: str, message: str) -> HTTPException:
 
 def _activity_select():
     deal_alias = deals.alias("d")
-    return select(activities, contacts.c.name.label("contact_name"), deal_alias.c.name.label("deal_name")).select_from(
+    q = select(activities, contacts.c.name.label("contact_name"), deal_alias.c.name.label("deal_name")).select_from(
         activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
             deal_alias, activities.c.deal_id == deal_alias.c.id
         )
     )
+    return with_who(q, activities)
 
 
 def activity_out(r: Row) -> dict:
@@ -224,7 +251,7 @@ def activity_out(r: Row) -> dict:
     out = {k: m[k] for k in keys}
     out["done"] = bool(out["done"])
     out["system"] = m["type"] in SYSTEM_TYPE_IDS
-    return out
+    return {**out, **who(m)}
 
 
 def get_activity(conn: Connection, activity_id: int) -> dict:

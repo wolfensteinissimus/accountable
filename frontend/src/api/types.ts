@@ -11,6 +11,9 @@ export interface Organization {
   open_value?: number
   created_at: string
   updated_at: string
+  /** Who added it and who last changed it, as names ready to show: "Sample data" when nobody did (R88). */
+  created_by: string
+  updated_by: string
 }
 
 export interface OrganizationDetail extends Organization {
@@ -29,6 +32,9 @@ export interface Contact {
   status: StatusId
   created_at: string
   updated_at: string
+  /** Who added it and who last changed it, as names ready to show: "Sample data" when nobody did (R88). */
+  created_by: string
+  updated_by: string
 }
 
 export interface ContactDetail extends Contact {
@@ -51,6 +57,9 @@ export interface Deal {
   is_late: boolean
   created_at: string
   updated_at: string
+  /** Who added it and who last changed it, as names ready to show: "Sample data" when nobody did (R88). */
+  created_by: string
+  updated_by: string
 }
 
 export interface Activity {
@@ -65,6 +74,9 @@ export interface Activity {
   follow_up_date: string | null
   done: boolean
   system: boolean
+  /** Who added it and who last changed it, as names ready to show: "Sample data" when nobody did (R88). */
+  created_by: string
+  updated_by: string
 }
 
 export type StatusCounts = Record<StatusId, number>
