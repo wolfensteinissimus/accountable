@@ -40,7 +40,7 @@ accountable/
 │       └── lib/            # formatting (money, dates), stage metadata, board ordering
 ├── e2e/                    # Playwright Test, and the stand-in for Supabase Auth that the tests sign in to
 ├── scripts/                # npm run check, its secrets scan and screenshot-baseline check, and the hooks' scripts
-└── .github/workflows/      # CI: gitleaks, then npm run check, on every push
+└── .github/workflows/      # CI: gitleaks, then npm run check:quick, on every push
 ```
 
 - The frontend calls the backend's JSON API under `/api`. In development Vite proxies `/api` to the backend; built, FastAPI serves both (R100). Either way the browser sees one origin.

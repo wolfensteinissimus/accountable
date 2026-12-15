@@ -39,9 +39,9 @@ The automated tests never touch Supabase, so these steps are done by hand agains
 17. Check how "Added by <name>" and "Last changed by <name>" read for real people.
 18. Sign out in one of two tabs: both show the sign-in screen. The other tab says "Your session has ended. Sign in again."; Supabase can't tell it apart from an expired session.
 
-## After the push
+## Linux screenshots
 
-19. CI retakes the five Linux light-mode baselines (`e2e/light-screenshots.spec.ts-snapshots/*-linux.png`). Check each by eye against the Mac ones; the dialog's must have the magenta box over the initials.
+19. CI no longer runs the end-to-end tests, so the five Linux light-mode baselines (`e2e/light-screenshots.spec.ts-snapshots/*-linux.png`) are out of date until someone retakes them by running the end-to-end tests on Linux. Check each by eye against the Mac ones; the dialog's must have the magenta box over the initials.
 
 ## Render (R100–R102)
 
